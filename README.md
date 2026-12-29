@@ -2,13 +2,17 @@
 
 Videos made entirely from code: the pictures, the movement, the music and the sound effects. No stock footage, no samples and no video editor.
 
-I started in November 2026. Since then I've used it to make pixel-art explainers like "Why do onions make you cry?", a 3D film where a jet upgrades from 8-bit to neon over 20 versions, and the train below. The newest ones are in this repo.
+I started in November 2026. Since then I've used it to make pixel-art explainers like "Why do onions make you cry?", a 3D film where a jet upgrades from 8-bit to neon over 20 versions, and the loops below. The newest ones are in this repo.
 
 I directed the project step by step and built it with [Claude Code](https://claude.com/claude-code), which wrote the code from my instructions. See [my role](#my-role).
 
-![A steam train crosses a mirror sea while a whole day passes: sunset, a night with aurora and a whale made of starlight, dawn, and a blue morning](docs/night-train.webp)
+<p align="center">
+<img src="docs/night-train.webp" width="100%" alt="A steam train crosses a mirror sea while a whole day passes: sunset, a night with aurora and a whale made of starlight, dawn, and a blue morning">
+<img src="docs/jet.webp" width="29.2%" alt="A jet that gets better version by version, from 8-bit to a neon city in 3D">
+<img src="docs/passenger.webp" width="69.2%" alt="An old sailor in a train at night sees a glowing whale. It is mirrored in his eye, and he laughs and cries">
+</p>
 
-*Night Train: a whole day in a 14-second loop. Every pixel is drawn by code, and there are no 3D models in it.*
+*Top: Night Train, a whole day in one loop. Left: a jet in 20 versions, rendered in 3D. Right: The Passenger, a face with feelings. Everything you see is drawn by code.*
 
 ## What it can do
 
@@ -22,10 +26,6 @@ I directed the project step by step and built it with [Claude Code](https://clau
 - Help cast, record and pick an AI narrator
 - Render a 3D film on the graphics card (WebGPU)
 
-| | |
-|---|---|
-| **Night Train** (14 s loop) ![Night Train](docs/night-train.jpg) | **Jet in 20 versions** (28 s, 3D) ![Jet](docs/jet-20-versions.jpg) |
-
 ### How Night Train works
 
 Nothing in it is painted already lit. Each object only stores its colours and which way every pixel faces.
@@ -35,6 +35,12 @@ Nothing in it is painted already lit. Each object only stores its colours and wh
 - **Loop:** wheels, waves, clouds, telegraph poles and lanterns are timed so the last frame leads into the first.
 
 The code is in [videos/train](videos/train).
+
+### How The Passenger works
+
+His face is one relief: every pixel knows how far it stands out. Lamps and the glow outside light it live, so a raised eyebrow or a smile changes the shadows by itself. An expression is just a few numbers, like how far the eyelids are open. The close-up of his eye is the same face, drawn again from much nearer.
+
+The code is in [videos/passenger](videos/passenger).
 
 ## My role
 

@@ -3,7 +3,7 @@
   python passenger.py still out.png 5.2              one moment (seconds)
   python passenger.py sheet out.png "0,2,4" 4 640    many moments: columns, width of each
   python passenger.py render passenger.mp4 [song.wav]
-  python passenger.py webp passenger.webp
+  python passenger.py webp passenger.webp passenger.mp4      the moving picture for a web page
 
 face.py is the man: a relief that light falls on. This file is what he feels, what he sees, and the night around him."""
 import math, os, sys
@@ -329,6 +329,16 @@ if __name__ == '__main__':
         for n, im in enumerate(I):
             s.paste(im, (n % c * w, n // c * (w * 9 // 16)))
         s.save(out)
+    elif what == 'webp':                                                     # from the finished film: passenger.py webp out.webp film.mp4 [width] [frames a second] [quality]
+        import subprocess
+        film, w, fps, q = sys.argv[3], *(int(v) for v in (sys.argv[4:] + ['1120', '15', '40'][len(sys.argv) - 4:])[:3])
+        h = w * 9 // 16
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', film, '-vf', f'fps={fps},scale={w}:{h}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, check=True).stdout
+        n = len(raw) // (w * h * 3)
+        I = [Image.frombytes('RGB', (w, h), raw[i * w * h * 3:(i + 1) * w * h * 3]) for i in range(n)]
+        when = [round(1000 * i / fps) for i in range(n + 1)]
+        I[0].save(out, save_all=True, append_images=I[1:], duration=[b - a for a, b in zip(when, when[1:])], loop=0, quality=q, method=4, minimize_size=False, allow_mixed=False, kmin=0, kmax=1)
+        print(out, n, 'frames', round(os.path.getsize(out) / 1e6, 1), 'MB')
     elif what == 'render':
         import stage
         stage.OW, stage.OH = W * 2, H * 2

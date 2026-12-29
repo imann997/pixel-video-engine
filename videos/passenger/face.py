@@ -629,7 +629,8 @@ def portrait(x, lights, back, mirror=None, parts=False):
     under = np.clip(blur(beard().a.astype(np.float32), 7) * 1.5 - 0.15, 0, 1)[..., None]
     skin = skin * (1 - under * np.array([0.52, 0.50, 0.42]))
     if x.get('tear', -1) >= 0:
-        skin = tear(skin, x['tear'], glow)
+        below = np.clip((V - lo - 0.5) / 1.5, 0, 1)[..., None]               # it starts under the lid, also while the eye is shut
+        skin = skin * (1 - below) + tear(skin, x['tear'], glow) * below
     out[head] = skin[head]
     out = eyes(out, x, up, lo, inside, E, L, None, mirror)
     nb, nh, nt = faces(hb), faces(blur(h, 6)), faces(blur(h, 15))
