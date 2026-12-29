@@ -4,7 +4,7 @@ Short vertical videos made entirely from Python code: the pictures, the movement
 
 I started in November 2026. Since then I've used it to make 13 videos: pixel-art explainers like "Why do onions make you cry?" and a 3D film where a jet upgrades from 8-bit to neon over 20 versions. The four newest are in this repo.
 
-**Built with [Claude Code](https://claude.com/claude-code).** Claude wrote the code. I came up with the ideas, directed it, watched every version, found what was wrong, decided what to change, and designed the review workflow described below.
+I directed the project step by step and built it with [Claude Code](https://claude.com/claude-code), which wrote the code from my instructions. See [my role](#my-role).
 
 ![Three videos side by side: inside a mosquito bite, a jet upgrading from 8-bit to neon, and an onion cell bursting](docs/demo.gif)
 
@@ -25,6 +25,19 @@ I started in November 2026. Since then I've used it to make 13 videos: pixel-art
 |---|---|
 | **Onion** (41.5 s) ![Onion](docs/onion.jpg) | **Mosquito bite** (36 s) ![Mosquito](docs/mosquito.jpg) |
 | **Popcorn** (20 s, the simplest one) ![Popcorn](docs/popcorn.jpg) | **Jet in 20 versions** (28 s, 3D) ![Jet](docs/jet-20-versions.jpg) |
+
+## My role
+
+I directed this like a producer: I decided what to make, gave instructions step by step, reviewed every version, and sent it back until it was right.
+
+- **Direction:** I chose the topics and the style, gave the references, and dropped what didn't work, including the whole first engine.
+- **Review:** I caught the problems that made the videos look wrong, such as glitchy motion, a label pointing at the wrong thing, captions that were gone too fast, bad hands, and sleeves that weren't attached to the arms.
+- **Sound:** I asked for music that builds up to a payoff. Every video since has been built around that.
+- **Character:** I turned down several designs until one fit the story, then asked for the detail that he goes bald when his hair becomes a "?".
+- **Workflow:** I had the idea of a separate AI critic that takes no part in making the video, because Claude kept missing its own mistakes.
+- **3D:** I rendered the jet film on my own PC.
+
+Claude Code's part was turning those instructions into Python and shader code, running it, and fixing what I or the critic found.
 
 ## Install and run
 
@@ -112,10 +125,10 @@ So I had the idea of using a **separate agent as a critic**. It takes no part in
 
 The workflow is now:
 
-1. Claude makes a rough version, without the voiceover.
+1. I pick the topic and direction, and Claude makes a rough version without the voiceover.
 2. The critic reviews it and lists what is wrong.
 3. Claude fixes the list in one go, and the critic can check again.
-4. Then I watch it and decide.
+4. I watch it, decide what still has to change, and approve the final version.
 
 I still judge the sound myself, because Claude can't hear it. A review isn't free, but it saves me from finding mistakes one at a time and asking for a new version after each one.
 

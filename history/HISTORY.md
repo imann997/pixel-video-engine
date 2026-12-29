@@ -6,7 +6,7 @@ One month, 12 finished videos and 27 versions, and then a 13th video made in the
 
 The current engine made the bottom row, from the mosquito onwards, and later the onion video. Everything before that is **history, not reference**: it shows where I started and what I learned, but please don't copy the old look.
 
-I chose the ideas, gave the references and decided what was good enough. Claude Code wrote the drawing, animation and sound code. Most of the progress came from looking at a finished version, saying what felt wrong, and making it again.
+I chose the ideas, gave the references, directed each step and decided what was good enough. Claude Code wrote the drawing, animation and sound code from those instructions. Most of the progress came from looking at a finished version, saying what felt wrong, and making it again.
 
 ## Timeline
 
