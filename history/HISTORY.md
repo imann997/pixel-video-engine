@@ -207,6 +207,16 @@ The first version already had the sunset, the aurora and the whale. The separate
 
 ---
 
+## Chapter 6: The Passenger (29 December)
+
+I also wanted something with a character and real expressions. Not a cartoon, but a face with the detail of the big eye in the onion video. It became an old sailor who sees the whale from Night Train pass his window.
+
+The separate critic sent him back twice. The first time the tear looked like an emoji and the folds of his smile looked like extra nostrils. The second time the tear showed up on his closed eyelid for a moment.
+
+**Learned:** people look hardest at a face, so it needed one good still picture first, and only then movement.
+
+---
+
 ## Still in progress: stories
 
 ![Plato's cave as detailed pixel art](images/11-cave-pixel-test.jpg)

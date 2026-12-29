@@ -73,7 +73,7 @@ Make the popcorn video, the simplest one:
 python make_video.py popcorn
 ```
 
-It ends up in `output/popcorn.mp4`. The others are `train`, `onion` and `mosquito`. For a quick look without rendering everything:
+It ends up in `output/popcorn.mp4`. The others are `train`, `passenger`, `onion` and `mosquito`. For a quick look without rendering everything:
 
 ```bash
 python make_video.py onion preview
@@ -94,7 +94,7 @@ Every video is a script with a function that gets a moment in time and returns o
 
 ```
 engine/    drawing, camera, captions, 3D shapes, sound
-videos/    train, jet, onion, mosquito, popcorn
+videos/    train, passenger, jet, onion, mosquito, popcorn
 voice/     casting, recording, choosing and mixing a narrator
 checks/    automatic checks and the critic's job description
 docs/      more detail and pictures
