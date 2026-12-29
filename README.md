@@ -2,7 +2,7 @@
 
 Short vertical videos made entirely from Python code: the pictures, the movement, the music and the sound effects. No stock footage, no samples and no video editor.
 
-I used it to make pixel-art explainers like "Why do onions make you cry?" and a 3D film where a jet upgrades from 8-bit to neon over 20 versions.
+I started in November 2026. Since then I've used it to make 13 videos: pixel-art explainers like "Why do onions make you cry?" and a 3D film where a jet upgrades from 8-bit to neon over 20 versions. The four newest are in this repo.
 
 **Built with [Claude Code](https://claude.com/claude-code).** Claude wrote the code. I came up with the ideas, directed it, watched every version, found what was wrong, decided what to change, and designed the review workflow described below.
 
@@ -68,19 +68,28 @@ videos/    popcorn, mosquito, onion, jet
 voice/     casting, recording, choosing and mixing a narrator
 checks/    automatic checks and the critic's job description
 docs/      more detail and pictures
+history/   the first engine and how the project developed
 ```
 
 More in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## What went into it
 
-I have spent well over 10 hours on this so far: prompting, watching, tweaking and doing the 3D rendering. The first version of the engine and the popcorn, mosquito and jet videos were made on my own PC. The onion video and the review workflow were made later in a cloud session, while my PC was being repaired. The git history starts when I put the project on GitHub, so it doesn't show that earlier work.
+I have spent well over 10 hours on this so far: prompting, watching, tweaking and doing the 3D rendering.
+
+![Eight of the videos in the order they were made](history/images/progress.jpg)
+
+- **27–29 November:** eight videos with the first engine: a lock, keyboard switches, Plato's cave and five PC parts. Several were remade two to four times.
+- **26–27 December:** I came back, saw that the old videos looked glitchy and plain, and dropped that engine. The mosquito, jet and popcorn videos were made with new ones, including a 3D engine for the jet.
+- **27–29 December:** my PC went in for repair, so I continued from a Chromebook with Claude Code in the cloud. That is where the onion video and the critic workflow come from.
+
+**[Read the full history, with pictures and dates](history/HISTORY.md).** The work was done before it was put on GitHub, so the commit dates are later.
 
 These are the main things that got better along the way:
 
 | Problem | What changed | Result |
 |---|---|---|
-| Early videos looked "a bit glitchy" | Objects move in steps of one screen pixel, and the camera can sit between pixels | Pixels that jump back and forth went from 10–28 % to about 5–6 % |
+| Early videos looked "a bit glitchy" | Objects move in steps of one screen pixel, and the camera can sit between pixels | Pixels that jump back and forth went from 10–28 % to about 5–6 % in the explainers. The jet is at 14 %, with its rain and rushing lights |
 | Every small fix meant a full render | Unchanged parts are reused | On a 4-core cloud machine, a full render of the onion video took about 5–6 minutes, and small fixes about 1–2.5 |
 | Hands looked wrong again and again | Switched from hand-made shapes to a jointed 3D hand model | Hands that hold a knife believably |
 | Obvious mistakes kept reaching me | A separate critic reviews the video first | It failed the onion video three times, across two versions, before it passed the shorter cut |
@@ -94,6 +103,8 @@ The goal was to set the engine up once, so I can make videos I like without star
 **3D is much heavier on the graphics card than I expected.** The jet film made that very clear.
 
 **Claude is weak at anatomy.** Hands, elbows and sleeves were wrong many times, even after I had pointed out similar problems.
+
+**The idea matters more than the look.** A doorbell video worked technically, but it had nothing to discover, so it was boring. Good topics have something hidden inside.
 
 **An AI is not good at finding its own mistakes.** Claude would finish a video, believe it was fine, and miss errors that were obvious to me. When I pointed one out, it often fixed only that one and introduced another.
 
@@ -119,7 +130,6 @@ I still judge the sound myself, because Claude can't hear it. A review isn't fre
 - Choose a final narrator for the onion video
 - Re-render the jet film on my PC
 - Make more videos and see from real viewer data what keeps people watching
-- Add more of the early history, once I have my PC back
 
 ## Licence
 
