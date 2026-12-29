@@ -128,7 +128,7 @@ def height(x):
     kk = 9.0
     nose = kk * np.log(np.exp(bridge / kk) + np.exp(blur(tip, 2) / kk) + np.exp(blur(wing, 2) / kk) - 2)
     h = base + nose
-    h -= 6 * g2(S - 49 - 4 * sm, V - 104, 6, 17)
+    h -= 2.5 * g2(S - 50 - 4 * sm, V - 104, 9, 18)
     # cheeks: they rise and grow round in a smile
     h += (17 + 9 * sm + 5 * sq) * g2(S - 116, V - 68 + 11 * sm, 50, 33 - 3 * sm) + 9 * sm * g2(S - 98, V - 82, 30, 22, 1.4)
     h -= 14 * g2(S - 128, V - 150, 44, 48) * (1 - 0.5 * sm)
@@ -138,7 +138,7 @@ def height(x):
     h -= 12 * g2(U, vm - 171 - 5 * jw, 46 + 16 * sm, 3.5 + 6 * jw, 1.5)
     h -= 12 * g2(S - 196, V + 30, 34, 60)                                    # temples
     # folds: nose to mouth, bags under the eyes, hood over the outer corner
-    h += groove(((37, 98), (50, 113), (63, 131), (70, 151)), 4.8, 8 + 9 * sm)
+    h += groove(((41, 97), (56, 110), (73, 130), (86, 152), (92, 176)), 6.5 + 1.5 * sm, 8 + 6 * sm, 0.45)
     h += groove(((44, 24), (62, 37), (88, 42), (114, 36), (130, 22)), 3.0, 4.2 + 2.2 * sq)
     h += 7.5 * g2(S - 86, V - 27, 36, 10)
     h += groove(((60, 50), (86, 56), (112, 52), (132, 42)), 3.4, 2.6 + 1.4 * sm)
@@ -154,7 +154,7 @@ def height(x):
         h += (1.5 + 5.6 * max(0, b)) * (-np.exp(-(d2 / 2.3) ** 2) + 0.4 * np.exp(-((d2 - 5) / 3.4) ** 2)) * (1 - step(S, 120, 168))
     h += groove(((9, -66), (10, -50), (13, -34)), 2.4, max(0.6, 2.4 + 8 * f - 1.8 * b - 1.6 * sm))
     h += groove(((0, -30), (13, -26), (26, -20)), 2.0, 2.0 + 3 * f)
-    h += 0.45 * mid + 1.6 * wide + (0 if Z == 1 else 0.30 * pores())
+    h += 0.45 * mid + 1.6 * wide + 5 * wide * g2(U, V - 40, 26, 70) + (0 if Z == 1 else 0.30 * pores())
     # the eyes themselves: lids with a thick edge over a ball
     e = np.clip(E, -1.25, 1.25)
     up, lo = lids(e, SIDE, x)
@@ -214,7 +214,7 @@ def cast(h, l, reach=150, steps=26):
         j, k = np.clip((yy + uy * d * Z).astype(int), 0, a.shape[0] - 1), np.clip((xx + ux * d * Z).astype(int), 0, a.shape[1] - 1)
         over = a[j, k] - (a + 2 * d * rise + 1.5)
         out = np.maximum(out, np.clip(over / (2.5 + 0.10 * d), 0, 1))
-    out = 1 - blur(out, 1)
+    out = 1 - blur(out, 3.5)
     return np.asarray(Image.fromarray(out, 'F').resize((W, H), Image.BILINEAR))
 
 
@@ -292,23 +292,25 @@ def eyes(out, x, up, lo, inside, E, lights, sh, mirror=None):
     col = np.where((r < 1)[..., None], iris, col)
     ringed = np.clip(1 - np.abs(r - 1.0) / 0.10, 0, 1)
     col = col * (1 - 0.62 * ringed[..., None])
-    pr = x['pupil'] * (1 + 0.02 * np.sin(a * 7))
+    pr = x['pupil'] * (1 + 0.004 * np.sin(a * 7))
     col = np.where((r < pr)[..., None], np.array([8, 6, 16.0]), col)
     col = np.where(((r < pr + 0.05) & (r >= pr))[..., None], col * 0.45, col)
     # the corner by the nose, the wet edge
     c_ = ((S - P + EW - 6) / 7.5) ** 2 + ((V - 5.5) / 4.6) ** 2
     pink = shine(np.array([214, 122, 116.0]) * np.ones(U.shape + (1,)), n, None, lights, np.ones(U.shape), 7, 0.10, 0.4, False)
     col = np.where((c_ < 1)[..., None], pink * (1.15 - 0.45 * c_)[..., None], col)
-    wet = (V > lo - 2.2)
-    col = np.where(wet[..., None], col * 0.35 + pink * 0.85 + 18 * tint, col)
+    rim_ = np.clip((V - lo + 2.3) / 0.6, 0, 1)
+    col = col * (1 - rim_[..., None]) + (pink * 1.12 + 10 * tint) * rim_[..., None]
+    line = np.exp(-((V - lo + 2.6) / 0.42) ** 2) * (0.35 + 0.45 * np.sin(E * 6 + 0.6) ** 2)
+    col = col * (1 - line[..., None]) + (np.array([214, 226, 236.0]) * (0.35 + 0.65 * lum)) * line[..., None]
     if mirror is not None:
         c, k = mirror(dx, dy)
         k = k * (r < 1.45) * np.clip((V - up - 1) / 3, 0, 1) * np.clip((lo - V - 1) / 2, 0, 1)
         col = col * (1 - k[..., None]) + c * k[..., None]
     if x['wet'] > 0:                                                         # tears stand on the lower lid
         rise = (0.8 + 2.6 * x['wet']) * np.clip(1.15 - E ** 2, 0, 1)           # water stands highest in the middle
-        k = (V > lo - rise) * 0.34 * x['wet']
-        rim = np.exp(-((V - lo + rise) / (0.45 if Z > 1 else 0.7)) ** 2) * 0.62 * x['wet'] * (0.55 + 0.45 * np.sin(E * 5 + 1.0) ** 2)
+        k = (V > lo - 2.0 - rise) * (V < lo - 2.0) * 0.26 * x['wet']
+        rim = np.exp(-((V - lo + 2.0 + rise) / (0.45 if Z > 1 else 0.7)) ** 2) * 0.62 * x['wet'] * (0.55 + 0.45 * np.sin(E * 5 + 1.0) ** 2)
         k = np.maximum(k, rim)
         col = col * (1 - k[..., None]) + (np.array([184, 220, 246.0]) * (0.40 + 0.75 * lum)) * k[..., None]
     grey = col.mean(-1, keepdims=True)
@@ -408,7 +410,9 @@ def beard():
         for i in range((2600, 2600, 2100, 900)[layer]):
             x = g.uniform(-216, 216)
             ax = abs(x)
-            top = 194 - 6 * (ax / 50) ** 2 if ax < 50 else 150 + 30 * math.exp(-((ax - 88) / 34) ** 2) - max(0, ax - 118) * 1.25
+            q_ = min(1.0, max(0.0, (ax - 34) / 40))
+            q_ = q_ * q_ * (3 - 2 * q_)
+            top = (1 - q_) * (194 - 5 * (ax / 50) ** 2) + q_ * (150 + 30 * math.exp(-((ax - 88) / 34) ** 2) - max(0, ax - 118) * 1.25)
             y = g.uniform(top + (0, 4, 12, 26)[layer], 336)
             soft = y < top + 22
             L, Q = g.uniform(24, 66) * (0.45 if soft else 1), [(x, y)]
@@ -432,11 +436,12 @@ def side_hair():
             s = g.choice((-1, 1))
             y = -100 + 170 * g.random() ** 1.25
             q = g.random() ** 2.3
-            x = s * (217 - 38 * q - 7 * math.sin(y * 0.05 + 1 + s) * q - 9 * max(0, (y - 20) / 50) * q)      # an uneven edge that runs into the beard
+            bow = math.sin(math.pi * min(1, max(0, (y + 104) / 150)))
+            x = s * (212 + 5 * bow - (22 + 14 * (1 - bow)) * q - 5 * math.sin(y * 0.07 + 2 * s) * q)      # narrow in the middle, round at the temple, wide where it meets the beard
             L, Q = g.uniform(24, 46) * (1 - 0.55 * q), [(x, y)]
             c = g.normal(-0.16 + 0.34 * (1 - q), 0.20)                                        # combed back, a few stand out
             for j in range(7):
-                a = math.pi / 2 - s * c * (1 - j * 0.34)
+                a = math.pi / 2 - s * (c * (1 - j * 0.34) + 0.045 * j)
                 x, y = x + math.cos(a) * L / 7, y + math.sin(a) * L / 7
                 Q.append((x, y))
             B.strand(Q, g.uniform(0.7, 1.3) * (1 - 0.35 * q), 0.4, (0.08 + 0.25 * g.random(), 0.25 + 0.4 * g.random(), 0.55 + 0.4 * g.random())[layer])
@@ -457,6 +462,10 @@ def moustache():
                 x, y = x + s * math.cos(a) * L / 7, y + math.sin(a) * L / 7
                 Q.append((x, y))
             B.strand(Q, g.uniform(0.9, 1.6), 0.4, (0.12 + 0.3 * g.random(), 0.35 + 0.4 * g.random(), 0.60 + 0.4 * g.random())[layer])
+        for i in range((90, 70, 40)[layer]):                                 # the middle
+            x, y = g.normal(0, 5.5), 143 + g.uniform(-4, 10)
+            L, a = g.uniform(24, 34), math.pi / 2 - 0.028 * x + g.normal(0, 0.05)
+            B.strand([(x + math.cos(a) * L * u - 0.10 * x * u * u, y + math.sin(a) * L * u) for u in np.linspace(0, 1, 7)], g.uniform(0.9, 1.5), 0.4, (0.15 + 0.3 * g.random(), 0.35 + 0.35 * g.random(), 0.55 + 0.35 * g.random())[layer])
     return B
 
 
@@ -486,18 +495,25 @@ GREY = np.array([214, 208, 204], np.float32)
 
 def lashes(x):
     B, g = Hair(), R(6)
+    near_ = Z > 1
     for s in (-1, 1):
-        N = 26 if Z == 1 else 44
-        for i in range(N):
-            e = -0.62 + 1.56 * (i + 0.5 + g.uniform(-0.3, 0.3)) / N
+        n = 52 if near_ else 26
+        for i in range(n):                                                   # upper: they leave the lid outwards and sweep up
+            e = -0.66 + 1.60 * (i + 0.5 + g.uniform(-0.25, 0.25)) / n
             up, lo = lids(np.array(e), s, x)
-            X = s * (P + EW * e)
-            q, L = s * (e * 0.55 + 0.15 + g.normal(0, 0.10)), g.uniform(5, 10) * (0.8 + 0.35 * e) * (1 if Z == 1 else 1.45)
-            lift = 0.9 * min(1.0, x['lid']) - 0.35
-            B.strand([(X, up), (X + (q + 0.25 * s) * L * 0.55, up + 0.6 - lift * L * 0.10), (X + (q + 0.45 * s) * L, up - lift * L * 0.60)], 0.7, 0.4, 0.05)
-            if Z > 1 and g.random() < 0.62 and e > -0.4:
-                L2, w = g.uniform(2.6, 7.5), 0.55 * e + g.normal(0.10, 0.22)
-                B.strand(px.curve([(X, lo + 1.8), (X + s * w * L2 * 0.45, lo + 1.8 + L2 * 0.5), (X + s * w * L2 * 1.1, lo + 1.8 + L2 * 0.8)], 8), 0.42, 0.10, 0.45)
+            L = g.uniform(5.2, 10.4) * (0.72 + 0.42 * e) * (1.35 if near_ else 1)
+            w, lift = 0.25 + 0.62 * e + g.normal(0, 0.10), 0.95 * min(1.0, x['lid']) - 0.38
+            u = np.linspace(0, 1, 9)
+            B.strand(np.c_[s * (P + EW * e) + s * w * L * u, float(up) + L * (0.34 * u - (0.34 + lift) * u * u)], 0.80, 0.10, 0.04)
+        n = 34 if near_ else 0
+        for i in range(n):                                                   # lower: shorter, thinner, down and out
+            e = -0.42 + 1.30 * (i + 0.5 + g.uniform(-0.22, 0.22)) / n
+            up, lo = lids(np.array(e), s, x)
+            L, w = g.uniform(3.0, 7.4) * (0.75 + 0.35 * e), 0.10 + 0.72 * e + g.normal(0, 0.05)
+            if g.random() < 0.18:
+                continue
+            u = np.linspace(0, 1, 8)
+            B.strand(np.c_[s * (P + EW * e) + s * w * L * u ** 1.3, float(lo) + 0.2 + L * (u - 0.32 * u * u)], 0.50, 0.08, 0.22)
     return B
 
 
@@ -536,31 +552,47 @@ def outline(v):
     return np.interp(v, [-230, -120, -60, 0, 50, 100, 160, 230, 320], [205, 205, 203, 206, 207, 200, 186, 160, 120])
 
 
-TEAR = px.curve([(112, 13), (116, 34), (112, 60), (113, 88), (121, 116), (124, 150)], 90)
+TEAR = px.curve([(107, 3), (111, 16), (113, 36), (111, 60), (113, 88), (120, 114), (124, 150)], 90)
+
+
+@lru_cache(None)
+def tear_way():
+    """its path: distance from it, signed across, and how far along (0..1)"""
+    best, side, along = np.full(U.shape, 1e9, np.float32), np.zeros(U.shape, np.float32), np.zeros(U.shape, np.float32)
+    n = len(TEAR)
+    for k in range(n - 1):
+        (x0, y0), (x1, y1) = TEAR[k], TEAR[k + 1]
+        dx, dy = x1 - x0, y1 - y0
+        q = np.clip(((U - x0) * dx + (V - y0) * dy) / (dx * dx + dy * dy + 1e-6), 0, 1)
+        ex, ey = U - x0 - q * dx, V - y0 - q * dy
+        d = np.hypot(ex, ey)
+        m = d < best
+        best[m], side[m], along[m] = d[m], ex[m], ((k + q) / (n - 1))[m]
+    return best, side, along
 
 
 def tear(skin, t, glow):
-    """a tear on its way from the outer corner of one eye into the beard. t = 0..1"""
-    n = len(TEAR)
-    k = min(n - 1, int(t * (n - 1)))
-    way = np.zeros((H, W), np.float32)
-    for i in range(0, k + 1):
-        x0, y0 = TEAR[i]
-        w = slice(max(0, int((y0 - 3) * Z + EY)), max(0, int((y0 + 4) * Z + EY))), slice(max(0, int((x0 - 4) * Z + CX)), max(0, int((x0 + 5) * Z + CX)))
-        if way[w].size == 0:
-            continue
-        way[w] = np.maximum(way[w], np.clip(1.7 - np.abs(U[w] - x0), 0, 1) * (np.abs(V[w] - y0) < 1.2))
-    skin = skin * (1 - 0.16 * way)[..., None] + (way * (np.clip(np.sin(V * 0.9) * 0.5 + 0.5, 0, 1) > 0.45) * 0.30)[..., None] * 255 * glow * np.array([0.5, 0.62, 0.72])
-    x0, y0 = TEAR[k]
-    r = (6.0 if Z == 1 else 4.3) * min(1.0, 0.45 + 4 * t)
-    a, b = (U - x0) / r, (V - y0) / (r * 1.35)
-    b = np.where(b < 0, b * 0.72, b)
-    d = np.hypot(a * (1 + 0.55 * np.clip(-b, 0, 1)), b)
-    M = d < 1
-    v = 0.62 + 0.34 * b + 0.30 * np.clip(d - 0.72, 0, 1) * (b > 0) - 0.30 * (d > 0.86)
-    c = skin * 0.45 + 255 * glow * np.array([0.46, 0.56, 0.62]) * v[..., None]
-    c = np.where((np.hypot(a + 0.32, b + 0.25) < 0.30)[..., None], 235, c)
-    return np.where(M[..., None], c, skin)
+    """a tear on its way into the beard, t = 0..1; from 1 to 2 the wet streak dries. Water has no outline: it bends what is behind it and carries one light"""
+    d, side, along = tear_way()
+    dry = max(0.0, t - 1)
+    t = min(1.0, t)
+    wide = 1.5 + 0.35 * np.sin(along * 37)
+    way = np.clip((wide - d) / 0.9, 0, 1) * np.clip((t - along) / 0.02, 0, 1) * (1 - dry) * np.clip(along / 0.06, 0, 1)
+    edge = np.exp(-((side + 0.55) / 0.42) ** 2) * way * (0.55 + 0.45 * np.sin(along * 21 + 1) ** 2)
+    skin = skin * (1 - 0.13 * way)[..., None] + (edge * 0.30)[..., None] * 255 * glow * np.array([0.62, 0.74, 0.82])
+    if dry == 0:
+        x0, y0 = TEAR[min(len(TEAR) - 1, int(t * (len(TEAR) - 1)))]
+        r = (4.6 if Z == 1 else 3.3) * min(1.0, 0.35 + 5 * t)
+        a, b = (U - x0) / r, (V - y0) / r
+        b = np.where(b < 0, b * 0.42, b * 0.92)                              # drawn out above, round below
+        q = np.hypot(a * (1 + 0.75 * np.clip(-b, 0, 1)), b)
+        k = np.clip((1.0 - q) * r * Z / 1.6, 0, 1)
+        lens = 0.80 + 0.62 * np.clip(b, -0.6, 1) + 0.20 * a                  # light gathers at the far side
+        c = skin * lens[..., None] + 255 * glow * (0.10 + 0.16 * np.clip(b, 0, 1) ** 2)[..., None] * np.array([0.7, 0.85, 0.95])
+        spot = np.clip(1.5 - np.hypot((a + 0.34) / 0.24, (b + 0.18) / 0.36), 0, 1)
+        c = c * (1 - 0.85 * spot[..., None]) + np.array([236, 246, 252.0]) * 0.85 * spot[..., None]
+        skin = skin * (1 - k[..., None]) + c * k[..., None]
+    return skin
 
 
 def portrait(x, lights, back, mirror=None, parts=False):
@@ -586,22 +618,21 @@ def portrait(x, lights, back, mirror=None, parts=False):
     skin = skin * (1 - 0.80 * hole)[..., None]
     sm, jw = x['smile'], x['jaw']
     vm = V + 0.0052 * sm * U ** 2
-    lip = g2(U, vm - 187 - 17 * jw, 44 + 21 * sm, 8.0, 2.5)
+    lw = 46 + 20 * sm
+    lip = np.clip(2.2 * (1 - np.abs(vm - 187 - 17 * jw) / (1.0 + 8.5 * np.sqrt(np.clip(1 - (U / lw) ** 2, 0, 1)))), 0, 1) * (S < lw)      # it tapers into both corners
     skin = skin * (1 - lip[..., None] * np.array([0.12, 0.38, 0.32]))
     gap = np.clip(1.6 - 1.6 * ((U / (47 + 20 * sm)) ** 2 + ((vm - 172 - 7 * jw) / (3.0 + 12.0 * jw)) ** 2), 0, 1)
-    skin = skin * (1 - 0.90 * gap)[..., None]
-    teeth = np.clip(gap * 1.6 - 0.5, 0, 1) * (vm < 171 + 9 * jw) * step(jw, 0.10, 0.35) * (1 - 0.45 * np.exp(-((np.abs(U) % 11) / 1.0) ** 2)) * (1 - 0.35 * (S / 60) ** 2)
+    skin = skin * (1 - gap[..., None] * np.array([0.84, 0.92, 0.91]))
     glow = sum(np.array(c, float) * max(0.15, unit(l)[2]) for l, c, _ in L)
-    skin = skin * (1 - teeth[..., None]) + np.array([196, 180, 150.0]) * glow * 0.42 * teeth[..., None]
-    root = step(S + 7 * np.sin(V * 0.05 + 1 + SIDE) + 4 * np.sin(V * 0.13), 174, 194) * step(V, -125, -112) * (1 - step(V, 50, 84))
-    skin = skin * (1 - 0.72 * root[..., None] * np.array([0.9, 0.94, 0.92]))      # the dark between the hairs
+    root = step(S + 7 * np.sin(V * 0.05 + 1 + SIDE) + 4 * np.sin(V * 0.13), 190, 206) * step(V, -125, -112) * (1 - step(V, 50, 84))
+    skin = skin * (1 - 0.55 * root[..., None] * np.array([0.9, 0.94, 0.92]))      # the dark between the hairs
     under = np.clip(blur(beard().a.astype(np.float32), 7) * 1.5 - 0.15, 0, 1)[..., None]
     skin = skin * (1 - under * np.array([0.52, 0.50, 0.42]))
     if x.get('tear', -1) >= 0:
         skin = tear(skin, x['tear'], glow)
     out[head] = skin[head]
     out = eyes(out, x, up, lo, inside, E, L, None, mirror)
-    nb, nh = faces(hb), faces(blur(h, 6))
+    nb, nh, nt = faces(hb), faces(blur(h, 6)), faces(blur(h, 15))
     aob = np.clip(0.80 + (hb - blur(hb, 16)) / 30, 0.45, 1.15)
     away = np.clip(S / 62, 0, 1.6)
     lift = -sm * 12.5 * away ** 1.5
@@ -609,7 +640,7 @@ def portrait(x, lights, back, mirror=None, parts=False):
     low = moved(beard(), np.sign(U) * sm * 5 * np.clip(away, 0, 1) * np.exp(-((V - 190) / 60) ** 2), (17 * jw * step(V, 165, 200) - sm * 7 * np.clip(away, 0, 1.3) ** 1.5 * np.exp(-((V - 178) / 50) ** 2)))
     L_soft = [(l, c, blur(q, 9)) for l, c, q in L]
     for hair, col, k in ((side_hair(), GREY * 0.92, None), (low, GREY, aob), (tash, GREY * 1.04, None), (brows(int(round(x['brow'] * 50)), int(round(x['frown'] * 50))), GREY * 0.98, None), (lashes(x), np.array([104, 74, 68.0]), None)):
-        c = comb(hair, nb if hair is low else nh, L_soft if hair is tash else L, col, k)
+        c = comb(hair, nb if hair is low else nt if hair is tash else nh, L_soft if hair is tash else L, col, k)
         m = hair.a
         out[m] = c[m]
     c = shine(cc, faces(hc), None, L, np.clip(1 + (hc - blur(hc, 3)) / 14, 0.35, 1.15), 9, 0.0, 0.25, False)
