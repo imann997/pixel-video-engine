@@ -1,30 +1,40 @@
 # Pixel Video Engine
 
-Short vertical videos made entirely from Python code: the pictures, the movement, the music and the sound effects. No stock footage, no samples and no video editor.
+Videos made entirely from code: the pictures, the movement, the music and the sound effects. No stock footage, no samples and no video editor.
 
-I started in November 2026. Since then I've used it to make 13 videos: pixel-art explainers like "Why do onions make you cry?" and a 3D film where a jet upgrades from 8-bit to neon over 20 versions. The four newest are in this repo.
+I started in November 2026. Since then I've used it to make pixel-art explainers like "Why do onions make you cry?", a 3D film where a jet upgrades from 8-bit to neon over 20 versions, and the train below. The newest ones are in this repo.
 
 I directed the project step by step and built it with [Claude Code](https://claude.com/claude-code), which wrote the code from my instructions. See [my role](#my-role).
 
-![Three videos side by side: inside a mosquito bite, a jet upgrading from 8-bit to neon, and an onion cell bursting](docs/demo.gif)
+![A steam train crosses a mirror sea while a whole day passes: sunset, a night with aurora and a whale made of starlight, dawn, and a blue morning](docs/night-train.webp)
 
-*Mosquito bite, jet in 20 versions, and onion. Everything you see is drawn by code.*
+*Night Train: a whole day in a 14-second loop. Every pixel is drawn by code, and there are no 3D models in it.*
 
 ## What it can do
 
 - Draw shaded pixel art with a camera that glides at 60 fps
+- Light a whole scene live from a moving sun or moon, with reflections in water
 - Build its own soundtrack, on the same beat as the pictures
 - Animate characters with moods, tears, and hands that hold things
 - Render only the parts that changed since the last time
-- Check a finished video for jumps, flicker, text that is too short to read, and text hidden behind app buttons
+- Check a finished video for jumps, flicker, things that vanish in a single frame, text that is too short to read, and text hidden behind app buttons
 - Prepare a video for review by a separate AI critic
 - Help cast, record and pick an AI narrator
 - Render a 3D film on the graphics card (WebGPU)
 
 | | |
 |---|---|
-| **Onion** (41.5 s) ![Onion](docs/onion.jpg) | **Mosquito bite** (36 s) ![Mosquito](docs/mosquito.jpg) |
-| **Popcorn** (20 s, the simplest one) ![Popcorn](docs/popcorn.jpg) | **Jet in 20 versions** (28 s, 3D) ![Jet](docs/jet-20-versions.jpg) |
+| **Night Train** (14 s loop) ![Night Train](docs/night-train.jpg) | **Jet in 20 versions** (28 s, 3D) ![Jet](docs/jet-20-versions.jpg) |
+
+### How Night Train works
+
+Nothing in it is painted already lit. Each object only stores its colours and which way every pixel faces.
+
+- **Light:** the sun and the moon move, and clouds, train, steam and water are lit from wherever they are at that moment.
+- **Water:** the reflections are taken from the finished picture, then bent by waves. The glitter follows the sun and the moon.
+- **Loop:** wheels, waves, clouds, telegraph poles and lanterns are timed so the last frame leads into the first.
+
+The code is in [videos/train](videos/train).
 
 ## My role
 
@@ -36,6 +46,7 @@ I directed this like a producer: I decided what to make, gave instructions step 
 - **Character:** I turned down several designs until one fit the story, then asked for the detail that he goes bald when his hair becomes a "?".
 - **Workflow:** I had the idea of a separate AI critic that takes no part in making the video, because Claude kept missing its own mistakes.
 - **3D:** I rendered the jet film on my own PC.
+- **Showcase:** I asked for Night Train, a video that only has to look stunning, because my other ones were made to explain something.
 
 Claude Code's part was turning those instructions into Python and shader code, running it, and fixing what I or the critic found.
 
@@ -50,13 +61,13 @@ python -m pip install -r requirements.txt
 python setup_check.py
 ```
 
-Make the popcorn video:
+Make the popcorn video, the simplest one:
 
 ```bash
 python make_video.py popcorn
 ```
 
-It ends up in `output/popcorn.mp4`. The other explainers are `mosquito` and `onion`. For a quick look without rendering everything:
+It ends up in `output/popcorn.mp4`. The others are `train`, `onion` and `mosquito`. For a quick look without rendering everything:
 
 ```bash
 python make_video.py onion preview
@@ -77,7 +88,7 @@ Every video is a script with a function that gets a moment in time and returns o
 
 ```
 engine/    drawing, camera, captions, 3D shapes, sound
-videos/    popcorn, mosquito, onion, jet
+videos/    train, jet, onion, mosquito, popcorn
 voice/     casting, recording, choosing and mixing a narrator
 checks/    automatic checks and the critic's job description
 docs/      more detail and pictures

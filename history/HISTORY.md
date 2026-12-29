@@ -195,6 +195,18 @@ The first voice I liked came from a free plan that does not allow commercial use
 
 ---
 
+## Chapter 5: Night Train (29 December)
+
+![Four moments of Night Train](../docs/night-train.jpg)
+
+The onion video was made for YouTube, so I wanted something else at the top of this repo: a short loop that only has to look stunning.
+
+The first version already had the sunset, the aurora and the whale. The separate critic still sent it back three times. The whale dived into the sea without a splash, a cloud had a ruler-straight edge right next to the sun, and later the new splash vanished in a single frame.
+
+**Learned:** the automatic checks looked at the whole picture, so they missed something that vanished in one corner. There is now a check for exactly that: `checks/find_pops.py`.
+
+---
+
 ## Still in progress: stories
 
 ![Plato's cave as detailed pixel art](images/11-cave-pixel-test.jpg)
