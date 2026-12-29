@@ -6,9 +6,9 @@ I started in November 2026. Since then I've used it to make 13 videos: pixel-art
 
 **Built with [Claude Code](https://claude.com/claude-code).** Claude wrote the code. I came up with the ideas, directed it, watched every version, found what was wrong, decided what to change, and designed the review workflow described below.
 
-![Demo: the first seconds of the onion video](docs/demo.gif)
+![Three videos side by side: inside a mosquito bite, a jet upgrading from 8-bit to neon, and an onion cell bursting](docs/demo.gif)
 
-<!-- To change the demo, replace docs/demo.gif with another GIF under about 5 MB. -->
+*Mosquito bite, jet in 20 versions, and onion. Everything you see is drawn by code.*
 
 ## What it can do
 
