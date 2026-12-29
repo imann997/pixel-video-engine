@@ -10,7 +10,7 @@ import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEOS = {'popcorn': ('popcorn', 'popcorn'), 'mosquito': ('mosquito', 'bite'), 'onion': ('onion', 'onion')}       # name: folder, script
 CUTS = {'popcorn': '4,6,7,20,24,28',                                         # beats with a planned cut: these jumps are no fault
-        'onion': '8,11,15,16,19,23,24,28,31,34,37,38,42,50,55,60.4,64,66,68,69.9,72,73.8,74,74.2,75.9,78.5,78.7,81'}
+        'onion': '8,11,15,16,28,31,34,37,38,42,50,55,60.4,64,68,69.9,72,73.8,74,74.2,75.9,78.5,78.7,81'}
 
 
 def run(folder, *args):

@@ -46,6 +46,15 @@ for i in range(n - 1):
     if diff[i] > 2.6 * m + 1.8:
         jumps.append(f'{(i + 1) / FPS:.2f}s')
 say(not jumps, 'sudden jumps', ', '.join(jumps[:12]) or 'none outside planned cuts')
+skips = []                                                                   # a cut must change the view. The same shot before and after a cut looks like a mistake, planned or not
+for i in range(1, n - 2):
+    if diff[i] > 4 and diff[i] > 2.2 * max(diff[i - 1], diff[i + 1]):
+        x, y = (fr[k][int(0.41 * h):].astype(float) for k in (i, i + 1))     # below the captions
+        x, y = x - x.mean(), y - y.mean()
+        like = (x * y).sum() / (np.sqrt((x * x).sum() * (y * y).sum()) + 1e-9)
+        if like > 0.45:
+            skips.append(f'{(i + 1) / FPS:.2f}s ({100 * like:.0f} % alike)')
+say(not skips, 'skips inside a shot', ', '.join(skips) or 'none')
 still = [i for i in range(n - 1) if diff[i] < 0.02]
 say(len(still) < 0.02 * n, 'frozen frames', f'{len(still)} of {n}' + (', first at ' + ', '.join(f'{i / FPS:.1f}s' for i in still[:6]) if still else ''))
 near = float(np.median(np.r_[diff[:12], diff[-13:-1]]))

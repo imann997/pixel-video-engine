@@ -1212,7 +1212,7 @@ def inside(b, cx, cy, z):
     for i in range(96):                                                      # what was kept apart, stirred in the juice. Pairs that meet turn green
         g = R(2000 + i)
         t0 = g.uniform(0.1, 3.0)
-        if u < t0:
+        if u < t0 or i % 5 > 1:                                              # few enough that the pairs that meet can be seen
             continue
         y0 = tip - 6 - (tip - top - 14) * g.random() ** 0.9
         w, st = float(gash(y0, tip + 12)) * 0.98, steel_(tip - y0)
@@ -1221,8 +1221,6 @@ def inside(b, cx, cy, z):
         x = sg * lerp(st + 4, max(st + 5, w - 3), s)
         y = y0 + 5 * math.sin(b * 1.1 + i)
         green = u > 4.5 and float(bloom(np.array(x), np.array(y), b, tip)) > 0
-        if u >= 4 and not green and i % 5:                                   # leave room for the pairs that meet
-            continue
         r_ = (7 if i % 4 < 2 else 9) * back((u - t0) / 0.5)
         sh.sprite(dot('lime' if green else ('gold', 'sky')[(i // 2) % 2], max(2, int(r_))), x, y)
     for i in range(210):                                                     # the outburst: drops thrown up out of the wound
@@ -2144,8 +2142,11 @@ def swipe(im, t):
         d.polygon([(x + dx + 260, 0), (x + dx + 260 + w, 0), (x + dx + w - 60, im.height), (x + dx - 60, im.height)], fill=col)
 
 
-def asks(t):
-    """78..85 in film beats: the hungry animal is HIM. He is caught, offended, and begs for the trick. Nothing here may feel like an end"""
+def asks(f):
+    """film 64..68: the hungry animal is HIM. He is caught, offended, and begs for the trick. Nothing here may feel like an end.
+    His own clock t runs 78..84: he takes it in, then acts faster. Nothing is skipped"""
+    u = (f - 65) / 3
+    t = f + 14 if u < 0 else 79 * (2 * u ** 3 - 3 * u ** 2 + 1) + 3 * (u ** 3 - 2 * u ** 2 + u) + 84 * (3 * u ** 2 - 2 * u ** 3) + 4.5 * (u ** 3 - u ** 2)
     k = ease((t - 78) / 2.6)
     q = ease((t - 80.7) / 0.5)
     sh = room(0, lerp(-184, -188, k), lerp(lerp(1.10, 1.02, k), 1.10, q) + 0.10 * ease((t - 81.0) / 4))
@@ -2161,8 +2162,8 @@ def asks(t):
             if 0 < v < 1:
                 sh.sprite(dot('gold', int(5 * (1 - v) + 1)), -62 + 11 * i % 60 + 3 * v, 66 + 40 * v * v)
     im = sh.finish()
-    label(im, t, 77.6, 80.5, 'LIKE YOU!', (540, 330), None, YEL, 13)
-    two(im, t, 81.3, 84.6, "HERE'S", 'THE TRICK:', 290, WHITE, LIME, 8, 0.05)
+    label(im, f, 63.6, 65.8, 'LIKE YOU!', (540, 330), None, YEL, 13)
+    two(im, f, 65.75, 68.6, "HERE'S", 'THE TRICK:', 290, WHITE, LIME, 8, 0.05)
     return im
 
 
@@ -2188,7 +2189,7 @@ def trick(t, bare=False):
         return proof(t)
     bad = t < 87
     cs, drop, rise = (FAST, 0.42, 0.50) if bad else ([SLOW], 3.4, 9)
-    near = True if bare else 82.9 <= t < 85.0 if bad else t < 91.7
+    near = True if bare else 82.9 <= t < 85.0 if bad else t < 91.5
     if bad:
         cam = (0, 104 + 1.5 * math.sin(t * 41) * math.exp(-((t - 82.9) % 1.0) * 3), lerp(1.95, 2.10, (t - 82.9) / 2.1)) if near else (0, -116, lerp(0.74, 0.75, (t - 81) / 6))
     else:                                                                    # one long look at the clean cut, then back to his face for the !
@@ -2205,7 +2206,7 @@ def trick(t, bare=False):
     hit = max([math.exp(-(t - q) * 2.2) * (t >= q) for q in cs] + [0])
     n = sum(t >= q for q in cs)
     if bad:
-        how = act(t, (0, 'cross', -2, 11, 0, 10, 0, 9, 2, 3), (82.05, 'cry', 0, 6, 3, 10, 0, 6, 4, 4), (82.95, 'bawl', 3, -1, 4, 10, 0, 0, 4, 5))
+        how = act(t, (0, 'oh', -7, 6, 4, 11, -8, 7, 4, 5), (81.4, 'cross', -2, 11, 0, 10, 0, 9, 2, 3), (82.05, 'cry', 0, 6, 3, 10, 0, 6, 4, 4), (82.95, 'bawl', 3, -1, 4, 10, 0, 0, 4, 5))
         nod, shake, mark = 6 * hit, 2.4 * math.sin(t * 17) * seg(t, 82.9, 83.4), 0
         how[3] += int(round(4 * math.sin(t * 6.283) * seg(t, 82.9, 83.4)))
         drops = [fall(9, 0, 0), fall(9, 1, 1)] + [fall((t - q) / 0.8, (i + 2) % 5, i % 2, i * 37 % 13 - 6, 2 + i // 2) for i, q in enumerate(cs) if t >= q]
@@ -2276,8 +2277,8 @@ def frame(t):
         return im
     q = long_(t)
     if 78 <= q < 81 + MORE:
-        im = asks(q)
-        ladder(im, 78 + (q - 78) * 3 / (3 + MORE), t)
+        im = asks(t)
+        ladder(im, 78 + (t - 64) * 0.65, t)
         return im
     q = q if q < 78 else q - MORE
     im = trick(q) if 78 <= q else scene(q)
@@ -2337,12 +2338,35 @@ def again(t):
         weep(sh, t, 81.75, how, 0.3, 0, 1.25)
     spray(sh, t, 83, 70, 2.9, 15000)
     im = sh.finish()
-    two(im, t, 80.9, 90, 'WELL...', 'MOSTLY.', 290, WHITE, YEL, 9, 0.7)
+    two(im, t, 80.75, 90, 'WELL...', 'MOSTLY.', 290, WHITE, YEL, 9, 0.5)
     return im
+
+
+def glide(f, f0, b0, m0, f1, b1, m1):
+    """story beat between two moments of the film, without a skip: leaves b0 at speed m0, arrives at b1 at speed m1"""
+    d = f1 - f0
+    u = clamp((f - f0) / d)
+    return b0 * (2 * u ** 3 - 3 * u ** 2 + 1) + d * m0 * (u ** 3 - 2 * u ** 2 + u) + b1 * (3 * u ** 2 - 2 * u ** 3) + d * m1 * (u ** 3 - u ** 2)
+
+
+def meet(f):
+    """film beat 19..24 -> story beat of the burst: slow motion while the number is read, then faster and faster until the two meet. Nothing is skipped"""
+    if f < 22:
+        return story(f + 5)
+    u, p0, m0 = (f - 22) / 2, story(27.0), 0.408 * 2
+    return p0 * (2 * u ** 3 - 3 * u ** 2 + 1) + m0 * (u ** 3 - 2 * u ** 2 + u) + 28 * (3 * u ** 2 - 2 * u ** 3) + 2 * (u ** 3 - u ** 2)
 
 
 def scene(t):
     b = story(t)
+    f = t - 5 if t < 28 else t - 8                                           # film beat, for the burst
+    if 24 <= t < 32:
+        b = meet(f)
+    elif 21 <= t < 22:                                                       # the blade comes down into the picture first
+        b = glide(t, 21, 18.5, 3.5, 22, 22, 1)
+    elif 37 <= t < 44:                                                       # the piece flies over to the second one
+        f = t - 9 if t < 40 else t - 10
+        b = f + 5 if f < 29.5 else f + 6 if f >= 31.7 else glide(f, 29.5, 34.5, 1, 31.7, 37.7, 1)
     if b < 18:                                                               # ---- calm: the cells, then one of them
         if b < 13:
             z, c = lerp(2.9, 1.12, eout((b - 9) / 2.2)), (lerp(14, 4, ease((b - 9) / 4)), lerp(-52, -66, ease((b - 9) / 4)))
@@ -2372,14 +2396,14 @@ def scene(t):
         sh, tip = inside(b, *c, z)
         im = sh.finish()
         clock(im, 'THE CELL')
-        label(im, b, 20.05, 24.0, 'THE KNIFE PRESSES...', (540, 300), None, YEL, 8, center=True)
+        label(im, t, 20.95, 24.0, 'THE KNIFE PRESSES...', (540, 300), None, YEL, 8, center=True)
         return im
     if b < 32:                                                               # ---- the burst
         u = b - 24
-        if b < 28:
-            z, c = lerp(1.72, 1.02, eout(u / 2.0)) + 0.014 * (t - 24), (0, lerp(SURF + 58, -86, eout(u / 2.0)))
-        elif b < 30:                                                         # right in between: they meet
-            z, c = lerp(2.15, 2.50, ease((b - 28) / 2)), (0, lerp(-8, -22, ease((b - 28) / 2)))
+        if b < 30:                                                           # back to see it burst, then one push in to where they meet
+            k = ease((f - 22.5) / 2.3)
+            z = (lerp(1.72, 1.02, eout(u / 2.0)) + 0.014 * (f - 19)) ** (1 - k) * lerp(2.15, 2.50, ease((b - 28) / 2)) ** k
+            c = (0, lerp(lerp(SURF + 58, -86, eout(u / 2.0)), lerp(-8, -22, ease((b - 28) / 2)), k))
         else:                                                                # and it goes over the top
             k = eout((b - 30) / 1.3)
             z, c = lerp(2.50, 1.0, k) + 0.02 * (b - 30), (0, lerp(-22, -122, k))
@@ -2389,7 +2413,7 @@ def scene(t):
         im = inside(b, *c, z)[0].finish()
         clock(im, 'THE BURST' if t < 30 else 'THE REACTION')
         label(im, t, 23.9, 26.0, '...UNTIL IT BURSTS!', (540, 300), None, YEL, 9, center=True)
-        label(im, t, 25.95, 28.4, 'AT UP TO 90 MPH!', (540, 300), None, WHITE, 10, center=True)      # the number of the hook, where it happens
+        label(im, t, 25.95, 28.0, 'AT UP TO 90 MPH!', (540, 300), None, WHITE, 10, center=True)      # the number of the hook, where it happens
         label(im, t, 31.0, 33.6, 'NOW THE TWO MIX...', (540, 300), None, WHITE, 8, center=True)      # said before they meet, stays over the cut
         label(im, b, 29.62, 32.5, 'AND REACT!', (540, 292), None, LIME, 13, center=True)
         return im
@@ -2397,7 +2421,7 @@ def scene(t):
         im = react(b).finish()
         clock(im, 'ZOOMED IN')
         two(im, b, 32.7, 35.98, 'THE TRIGGER CUTS', 'THE INGREDIENT', 300, SKY, GOLD, 8, 0.1)
-        two(im, b, 36.8, 39.98, 'ANOTHER ONE', 'TURNS IT INTO GAS', 300, (214, 170, 255), LIME, 8, 0.1)
+        two(im, b, 36.8, 39.98, 'ANOTHER TRIGGER', 'TURNS IT INTO GAS', 300, (214, 170, 255), LIME, 8, 0.1)
         return im
     if b < 44:                                                               # ---- it climbs, up to the face, and into the eye
         k = ease((b - 40) / 1.15)
