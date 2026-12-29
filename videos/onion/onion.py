@@ -2318,8 +2318,8 @@ def hook(t):
             q = int(g.uniform(10, 30) * (0.35 + 1.9 * v ** 2)) // 2 * 2
             sh.sprite(dot('juice' if i % 3 else 'lime', q), 2 + d * math.cos(a), 96 + d * math.sin(a) + 30 * v * v)
     im = sh.finish()
-    two(im, t, -1, 4.62, 'ONIONS SPRAY YOU', 'AT UP TO 90 MPH!', 205, WHITE, YEL, 10)
-    two(im, t, 4.64, 7.08, "AND YOU'RE", 'CUTTING THEM WRONG', 205, WHITE, (255, 150, 150), 9, 0.1)
+    two(im, t, -1, 3.36, 'WHY DO ONIONS', 'MAKE YOU CRY?', 205, WHITE, YEL, 10)
+    two(im, t, 3.4, 7.08, 'THEY SPRAY YOU', 'AT UP TO 90 MPH!', 205, WHITE, (255, 150, 150), 10, 0.1)
     return im
 
 
