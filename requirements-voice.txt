@@ -1,0 +1,5 @@
+# only for voice/ (the videos themselves do not need it)
+scipy>=1.10
+soundfile>=0.12
+librosa>=0.10
+qwen-tts>=0.1.1
