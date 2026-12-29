@@ -25,7 +25,7 @@ NEAR = (4.25, 7.0)                                                           # w
 BEATS = LOOP * 2
 TAU = 2 * math.pi
 R = np.random.default_rng
-LAMP, NIGHT, WHALE = np.array([1.16, 0.82, 0.55]), np.array([0.17, 0.28, 0.52]), np.array([0.34, 0.66, 0.86])
+LAMP, NIGHT, WHALE = np.array([1.07, 0.84, 0.63]), np.array([0.17, 0.28, 0.52]), np.array([0.34, 0.66, 0.86])
 
 
 SWEEPS = (0.15, 10.15)
@@ -69,7 +69,7 @@ def feels(t):
     for t0, k in ((1.05, 0.30), (6.42, 0.17), (9.62, 0.15)):
         q = blink(t, t0, k * 0.8, k * 0.35, k * 1.5)
         x['lid'] *= 1 - q
-    x['tear'] = keys(t, (6.58, 0.0), (6.95, 0.13), (7.35, 0.19), (8.0, 0.38), (8.6, 0.64), (9.25, 1.0), (9.5, 1.0), (11.1, 2.0)) if 6.58 <= t < 11.1 else -1
+    x['tear'] = keys(t, (6.58, 0.0), (6.95, 0.13), (7.35, 0.19), (8.0, 0.38), (8.6, 0.62), (9.45, 1.0), (11.1, 2.0)) if 6.58 <= t < 11.1 else -1
     return x
 
 
@@ -79,8 +79,8 @@ def head(t):
     nod = keys(t, (0, 4.0), (1.7, 7.5), (2.7, 7.0), (3.4, -4.0), (5.0, -5.5), (7.4, -3.0), (9.4, -0.5), (12, 4.0))
     lean = 1.3 * math.sin(TAU * t / 3) + 0.6 * math.sin(TAU * t / 1.2 + 1)
     laugh = keys(t, (6.7, 0), (7.1, 1), (8.0, 1), (8.6, 0)) if 6.7 < t < 8.6 else 0
-    shake = 0.8 * math.sin(TAU * t * 2.0) * max(0, math.sin(TAU * t / 6)) + 1.5 * laugh * math.sin(TAU * t * 3.5)
-    breath = 1.6 * math.sin(TAU * t / 4)
+    shake = 0.8 * math.sin(TAU * t * 2.0) * max(0, math.sin(TAU * t / 6)) + 0.8 * laugh * math.sin(TAU * t * 2.4)
+    breath = 1.6 * math.sin(TAU * t / 4) + 2.2 * laugh * math.sin(TAU * t * 2.4 - 0.7)      # laughter comes from the chest: the shoulders go first
     return turn, nod + shake, lean, breath
 
 
@@ -148,7 +148,7 @@ def mirrored(t):
 
     def mirror(dx, dy):
         q = dy + 0.012 * dx * dx                                             # the ball bends straight lines
-        pane = np.clip((15 - np.abs(dx + 0.04 * dy)) / 3, 0, 1) * np.clip(q + 15.5, 0, 1) * np.clip((9.0 - q) / 9, 0, 1) * (1 - np.clip(1.3 - np.abs(dx - 0.5), 0, 1))
+        pane = np.clip((15 - np.abs(dx + 0.04 * dy)) / 3, 0, 1) * np.clip(q + 15.5, 0, 1) * np.clip((9.0 - q) / 9, 0, 1)
         c = np.zeros(dx.shape + (3,), np.float32) + np.array([54, 88, 150.0]) + np.array([20, 70, 60.0]) * np.clip(1 - np.abs(q + 6 + 2.5 * np.sin(dx * 0.22 + TAU * t / LOOP)) / 5, 0, 1)[..., None]
         a = pane * (0.26 + 0.16 * min(1, k))
         for sx, sy, b in stars:
@@ -336,6 +336,7 @@ if __name__ == '__main__':
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', film, '-vf', f'fps={fps},scale={w}:{h}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, check=True).stdout
         n = len(raw) // (w * h * 3)
         I = [Image.frombytes('RGB', (w, h), raw[i * w * h * 3:(i + 1) * w * h * 3]) for i in range(n)]
+        I = I[int(2.8 * fps):] + I[:int(2.8 * fps)]                              # a page opens on the moment he looks up
         when = [round(1000 * i / fps) for i in range(n + 1)]
         I[0].save(out, save_all=True, append_images=I[1:], duration=[b - a for a, b in zip(when, when[1:])], loop=0, quality=q, method=4, minimize_size=False, allow_mixed=False, kmin=0, kmax=1)
         print(out, n, 'frames', round(os.path.getsize(out) / 1e6, 1), 'MB')
