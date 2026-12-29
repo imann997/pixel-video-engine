@@ -69,7 +69,7 @@ def feels(t):
     for t0, k in ((1.05, 0.30), (6.42, 0.17), (9.62, 0.15)):
         q = blink(t, t0, k * 0.8, k * 0.35, k * 1.5)
         x['lid'] *= 1 - q
-    x['tear'] = keys(t, (6.58, 0.0), (6.95, 0.13), (7.35, 0.19), (8.0, 0.38), (8.6, 0.62), (9.45, 1.0), (11.1, 2.0)) if 6.58 <= t < 11.1 else -1
+    x['tear'] = keys(t, (6.58, 0.0), (6.74, 0.04), (6.84, 0.055), (7.02, 0.12), (7.35, 0.19), (8.0, 0.38), (8.6, 0.62), (9.45, 1.0), (11.1, 2.0)) if 6.58 <= t < 11.1 else -1
     return x
 
 
@@ -136,12 +136,14 @@ def whale():
     return m, np.clip(c, 0, 255)
 
 
-def mirrored(t):
+def mirrored(t, near=False):
     """what hangs in his eyes: the window with the night in it, the lamp, and the whale"""
     k, wx = glow(t)
     if k > 0:
         body, paint = whale()
         im = Image.fromarray((body * 255).astype(np.uint8))
+        if not near:                                                         # from far away only a glow with the shape of a whale is left
+            body, paint = np.asarray(im.filter(ImageFilter.GaussianBlur(7)), np.float32) / 255 * 0.80, np.zeros(paint.shape) + np.array([128, 196, 252.0])
         halo = np.asarray(im.filter(ImageFilter.GaussianBlur(20)), np.float32) / 255
     trail = [(R(170 + i).uniform(2, 26), R(190 + i).uniform(-5, 5), R(210 + i).uniform(0, TAU)) for i in range(26)]
     stars = [(R(70 + i).uniform(-14, 14), R(90 + i).uniform(-13, 1), R(110 + i).uniform(0.4, 1)) for i in range(9)]
@@ -166,7 +168,7 @@ def mirrored(t):
             X, Y = (x * s + 140).astype(int), ((y + 0.7 * np.sin(x * 0.16 - TAU * t * 0.8)) * s + 70).astype(int)
             ok = (X >= 0) & (X < 280) & (Y >= 0) & (Y < 140)
             X, Y = np.clip(X, 0, 279), np.clip(Y, 0, 139)
-            for tx, ty, ph in trail:                                         # what it leaves behind sparkles
+            for tx, ty, ph in trail if near else ():                                         # what it leaves behind sparkles
                 q_ = np.hypot(x + 8 + tx, y - ty - 0.12 * tx)
                 m = np.clip(0.75 - q_, 0, 1) * 2 * (0.5 + 0.5 * math.sin(TAU * t * 1.5 + ph)) * min(1, k)
                 c = c * (1 - m[..., None]) + np.array([214, 246, 255.0]) * m[..., None]
@@ -255,7 +257,7 @@ XX, YY = (XX + 0.5) / 2, (YY + 0.5) / 2
 def eye_at(t):
     """the eye: nothing but what it sees"""
     x = feels(t)
-    him, m, deep = N.portrait(x, lights(t), np.zeros((H, W, 3), np.float32), mirrored(t), parts=True)
+    him, m, deep = N.portrait(x, lights(t), np.zeros((H, W, 3), np.float32), mirrored(t, True), parts=True)
     turn, nod, lean, breath = head(t)
     u = (t - NEAR[0]) / (NEAR[1] - NEAR[0])
     z = 1.05 + 0.10 * ease(0.15 + 0.7 * u)                                   # we creep nearer
