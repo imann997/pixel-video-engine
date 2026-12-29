@@ -1,0 +1,28 @@
+# finished videos and songs: made by the code, too large for git
+output/
+*.mp4
+*.wav
+*.mov
+
+# caches the scripts paint once and reuse
+cache_*
+__pycache__/
+*.pyc
+
+# voice models and recordings
+voice/takes/
+*.safetensors
+*.onnx
+*.pt
+
+# secrets and local settings
+.env
+.env.*
+*.key
+.claude/settings.local.json
+
+# environments and system files
+venv/
+.venv/
+.DS_Store
+Thumbs.db
