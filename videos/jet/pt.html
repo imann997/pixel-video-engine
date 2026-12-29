@@ -1,0 +1,91 @@
+<!doctype html><meta charset="utf-8"><title>pt</title><script type="module">
+const log = (...a) => fetch('/log', { method: 'POST', body: a.join(' ') }).catch(() => {});
+window.onerror = (m, s, l) => log('ERROR', m, l);
+window.onunhandledrejection = e => log('ERROR', e.reason && (e.reason.stack || e.reason));
+const main = async () => {
+  const job = await (await fetch('/job.json')).json();
+  const get = async n => (await fetch('/data/' + n)).arrayBuffer();
+  const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  const big = Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30);
+  const dev = await ad.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: big, maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30), maxTextureDimension2D: 8192 } });
+  dev.lost.then(i => log('ERROR device lost', i.message));
+  dev.onuncapturederror = e => log('ERROR gpu', e.error.message);
+  const t0 = performance.now();
+  const [P, A, M] = [new Float32Array(await get('pos')), new Uint32Array(await get('attr')), new Uint32Array(await get('mat'))];
+  const n = M.length;
+  // ---- binned SAH BVH
+  const cen = new Float32Array(n * 3), mn = new Float32Array(n * 3), mx = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
+    const a = P[i * 9 + k], b = P[i * 9 + 3 + k], c = P[i * 9 + 6 + k];
+    mn[i * 3 + k] = Math.min(a, b, c); mx[i * 3 + k] = Math.max(a, b, c); cen[i * 3 + k] = (mn[i * 3 + k] + mx[i * 3 + k]) / 2;
+  }
+  const idx = new Uint32Array(n); for (let i = 0; i < n; i++) idx[i] = i;
+  const NF = new Float32Array(n * 16), NU = new Uint32Array(NF.buffer); let nn = 0; const B = 16;
+  const bounds = (s, e) => { const r = [1e30, 1e30, 1e30, -1e30, -1e30, -1e30]; for (let i = s; i < e; i++) { const t = idx[i] * 3; for (let k = 0; k < 3; k++) { if (mn[t + k] < r[k]) r[k] = mn[t + k]; if (mx[t + k] > r[k + 3]) r[k + 3] = mx[t + k]; } } return r; };
+  const area = (a, o) => { const x = a[o + 3] - a[o], y = a[o + 4] - a[o + 1], z = a[o + 5] - a[o + 2]; return x < 0 ? 0 : x * y + y * z + z * x; };
+  const bb = new Float64Array(B * 6), bc = new Uint32Array(B), rA = new Float64Array(B), rC = new Uint32Array(B), acc = new Float64Array(6);
+  const grow = (d, o, s, so) => { for (let k = 0; k < 3; k++) { if (s[so + k] < d[o + k]) d[o + k] = s[so + k]; if (s[so + k + 3] > d[o + k + 3]) d[o + k + 3] = s[so + k + 3]; } };
+  const split = (s, e, box) => {
+    const cnt = e - s; let c0 = [1e30, 1e30, 1e30], c1 = [-1e30, -1e30, -1e30];
+    for (let i = s; i < e; i++) for (let k = 0; k < 3; k++) { const v = cen[idx[i] * 3 + k]; if (v < c0[k]) c0[k] = v; if (v > c1[k]) c1[k] = v; }
+    let best = 1e30, bk = -1, bp = 0;
+    for (let k = 0; k < 3; k++) {
+      const ext = c1[k] - c0[k]; if (ext < 1e-6) continue; const sc = B * 0.9999 / ext;
+      for (let i = 0; i < B; i++) { bc[i] = 0; for (let q = 0; q < 3; q++) { bb[i * 6 + q] = 1e30; bb[i * 6 + 3 + q] = -1e30; } }
+      for (let i = s; i < e; i++) { const t = idx[i] * 3, b = ((cen[t + k] - c0[k]) * sc) | 0, o = b * 6; bc[b]++; for (let q = 0; q < 3; q++) { if (mn[t + q] < bb[o + q]) bb[o + q] = mn[t + q]; if (mx[t + q] > bb[o + 3 + q]) bb[o + 3 + q] = mx[t + q]; } }
+      acc.fill(1e30, 0, 3); acc.fill(-1e30, 3, 6); let c = 0;
+      for (let i = B - 1; i > 0; i--) { grow(acc, 0, bb, i * 6); c += bc[i]; rA[i] = area(acc, 0); rC[i] = c; }
+      acc.fill(1e30, 0, 3); acc.fill(-1e30, 3, 6); c = 0;
+      for (let i = 0; i < B - 1; i++) { grow(acc, 0, bb, i * 6); c += bc[i]; if (!c || !rC[i + 1]) continue; const v = area(acc, 0) * c + rA[i + 1] * rC[i + 1]; if (v < best) { best = v; bk = k; bp = c0[k] + (i + 1) / sc; } }
+    }
+    if (cnt <= 4 && (bk < 0 || best + 1.2 * area(box, 0) >= area(box, 0) * cnt)) return -1;
+    if (bk < 0) return (s + e) >> 1;
+    let i = s, j = e - 1; while (i <= j) { if (cen[idx[i] * 3 + bk] < bp) i++; else { const t = idx[i]; idx[i] = idx[j]; idx[j] = t; j--; } }
+    return (i === s || i === e) ? (s + e) >> 1 : i;
+  };
+  // iterative build: each inner node stores both child boxes + refs (idx | count<<27)
+  const root = bounds(0, n); const work = []; nn = 1; work.push([0, 0, n, root]);
+  while (work.length) {
+    const [id, s, e, box] = work.pop(); let m = split(s, e, box); if (m < 0) m = (s + e) >> 1 || s + 1;
+    [[s, m], [m, e]].forEach(([a, b], side) => {
+      const o = id * 16 + side * 8;
+      if (b <= a) { for (let k = 0; k < 3; k++) { NF[o + k] = 1e30; NF[o + 4 + k] = 1e30; } NU[o + 3] = 0; return; }
+      const r = bounds(a, b); for (let k = 0; k < 3; k++) { NF[o + k] = r[k]; NF[o + 4 + k] = r[k + 3]; }
+      const c = b - a; let leaf = c <= 2; if (!leaf && c <= 4) leaf = split(a, b, r) < 0;
+      if (leaf) NU[o + 3] = (a | (c << 27)) >>> 0; else { const ch = nn++; NU[o + 3] = ch; work.push([ch, a, b, r]); }
+    });
+  }
+  const T = new Float32Array(n * 12), TU = new Uint32Array(T.buffer), A2 = new Uint32Array(n * 10);
+  for (let i = 0; i < n; i++) {
+    const t = idx[i], p = t * 9, o = i * 12;
+    for (let k = 0; k < 3; k++) { T[o + k] = P[p + k]; T[o + 4 + k] = P[p + 3 + k] - P[p + k]; T[o + 8 + k] = P[p + 6 + k] - P[p + k]; }
+    TU[o + 3] = M[t]; for (let k = 0; k < 10; k++) A2[i * 10 + k] = A[t * 10 + k];
+  }
+  log(`tris ${n} nodes ${nn} built ${((performance.now() - t0) / 1000).toFixed(1)}s`);
+  const buf = (d, us) => { const b = dev.createBuffer({ size: Math.max(d.byteLength, 64), usage: us | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(b, 0, d); return b; };
+  const S = GPUBufferUsage.STORAGE;
+  const bN = buf(NF.subarray(0, nn * 16), S), bT = buf(T, S), bA = buf(A2, S), bM = buf(new Float32Array(await get('mats')), S), Lz = new Float32Array(await get('lights')), bL = buf(Lz, S);
+  const [W, H] = job.size, acB = dev.createBuffer({ size: W * H * 16, usage: S | GPUBufferUsage.COPY_SRC }), auB = dev.createBuffer({ size: W * H * 32, usage: S | GPUBufferUsage.COPY_SRC });
+  const tex = async (name, w, h, l) => { const t = dev.createTexture({ size: [w, h, l], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); const d = new Uint8Array(await get(name)); for (let i = 0; i < l; i++) dev.queue.writeTexture({ texture: t, origin: [0, 0, i] }, d.subarray(i * w * h * 4, (i + 1) * w * h * 4), { bytesPerRow: w * 4, rowsPerImage: h }, [w, h, 1]); return t; };
+  const at = await tex('atlas', ...job.atlas, 1), sk = await tex('skin', ...job.skin, 3);
+  const code = await (await fetch('/pt.wgsl')).text(); const mod = dev.createShaderModule({ code });
+  const info = await mod.getCompilationInfo(); for (const m of info.messages) if (m.type === 'error') log('ERROR wgsl', m.lineNum + ':' + m.linePos, m.message);
+  const t1 = performance.now(); const pipe = await dev.createComputePipelineAsync({ layout: 'auto', compute: { module: mod, entryPoint: 'main' } });
+  log(`pipeline ${((performance.now() - t1) / 1000).toFixed(1)}s`);
+  const uF = new Float32Array(60), uI = new Uint32Array(uF.buffer), uB = dev.createBuffer({ size: 240, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  uF.set(job.cam, 0); uI.set([W, H, 0, job.bounces], 16); uI.set([0, Lz.length / 16, job.mode, 0], 20); uF.set(job.w2j, 24); uF.set(job.j2w, 36); uF.set(job.fog, 48); uF.set(job.misc, 52);
+  const bg = dev.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [uB, bN, bT, bA, bM, bL, acB, auB].map((b, i) => ({ binding: i, resource: { buffer: b } })).concat([{ binding: 8, resource: at.createView() }, { binding: 9, resource: sk.createView({ dimension: '2d-array' }) }, { binding: 10, resource: dev.createSampler({ magFilter: 'linear', minFilter: 'linear' }) }]) });
+  let rows = 64; const t2 = performance.now();
+  for (let f = 0; f < job.spp; f++) {
+    for (let y = 0; y < H;) {
+      const r = Math.min(rows, H - y); uI[18] = f; uI[20] = y; dev.queue.writeBuffer(uB, 0, uF);
+      const a = performance.now(), en = dev.createCommandEncoder(), p = en.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0, bg); p.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(r / 8)); p.end(); dev.queue.submit([en.finish()]); await dev.queue.onSubmittedWorkDone();
+      const ms = performance.now() - a; y += r; if (r === rows) { if (ms < 60) rows = Math.min(rows * 2, 2048); else if (ms > 250 && rows > 8) rows = Math.max(8, rows >> 1); }
+    }
+    if (f === 0 || (f + 1) % job.report === 0) log(`spp ${f + 1}/${job.spp} ${((performance.now() - t2) / 1000).toFixed(1)}s`);
+  }
+  const read = async (b, name) => { const r = dev.createBuffer({ size: b.size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); const en = dev.createCommandEncoder(); en.copyBufferToBuffer(b, 0, r, 0, b.size); dev.queue.submit([en.finish()]); await r.mapAsync(GPUMapMode.READ); await fetch('/result/' + name, { method: 'POST', body: r.getMappedRange().slice(0) }); };
+  await read(auB, 'aux'); await read(acB, 'accum'); fetch('/done', { method: 'POST' });
+};
+main().catch(e => log('ERROR', e.stack || e));
+</script>
