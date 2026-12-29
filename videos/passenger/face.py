@@ -314,7 +314,7 @@ def eyes(out, x, up, lo, inside, E, lights, sh, mirror=None):
     grey = col.mean(-1, keepdims=True)
     col = np.where((r < 1.0)[..., None], col, col * 0.72 + grey * 0.28)          # the white of the eye stays nearly white
     out[M] = np.clip(col, 0, 255)[M]
-    edge = inside & (np.abs(V - up) < 1.5) & (np.abs(E) < 0.98)
+    edge = inside & (np.abs(V - up) < 1.7 * np.clip(1 - E ** 6, 0, 1))
     out[edge] = out[edge] * 0.30 + np.array([30, 12, 20]) * 0.5
     return out
 
@@ -432,9 +432,9 @@ def side_hair():
             s = g.choice((-1, 1))
             y = -100 + 170 * g.random() ** 1.25
             q = g.random() ** 2.3
-            x = s * (215 - 34 * q + 3 * math.sin(y * 0.09 + s))
+            x = s * (217 - 38 * q - 7 * math.sin(y * 0.05 + 1 + s) * q - 9 * max(0, (y - 20) / 50) * q)      # an uneven edge that runs into the beard
             L, Q = g.uniform(24, 46) * (1 - 0.55 * q), [(x, y)]
-            c = g.normal(-0.10, 0.17)                                        # combed back, a few stand out
+            c = g.normal(-0.16 + 0.34 * (1 - q), 0.20)                                        # combed back, a few stand out
             for j in range(7):
                 a = math.pi / 2 - s * c * (1 - j * 0.34)
                 x, y = x + math.cos(a) * L / 7, y + math.sin(a) * L / 7
@@ -552,7 +552,7 @@ def tear(skin, t, glow):
         way[w] = np.maximum(way[w], np.clip(1.7 - np.abs(U[w] - x0), 0, 1) * (np.abs(V[w] - y0) < 1.2))
     skin = skin * (1 - 0.16 * way)[..., None] + (way * (np.clip(np.sin(V * 0.9) * 0.5 + 0.5, 0, 1) > 0.45) * 0.30)[..., None] * 255 * glow * np.array([0.5, 0.62, 0.72])
     x0, y0 = TEAR[k]
-    r = 4.3 * min(1.0, 0.45 + 4 * t)
+    r = (6.0 if Z == 1 else 4.3) * min(1.0, 0.45 + 4 * t)
     a, b = (U - x0) / r, (V - y0) / (r * 1.35)
     b = np.where(b < 0, b * 0.72, b)
     d = np.hypot(a * (1 + 0.55 * np.clip(-b, 0, 1)), b)
@@ -593,7 +593,7 @@ def portrait(x, lights, back, mirror=None, parts=False):
     teeth = np.clip(gap * 1.6 - 0.5, 0, 1) * (vm < 171 + 9 * jw) * step(jw, 0.10, 0.35) * (1 - 0.45 * np.exp(-((np.abs(U) % 11) / 1.0) ** 2)) * (1 - 0.35 * (S / 60) ** 2)
     glow = sum(np.array(c, float) * max(0.15, unit(l)[2]) for l, c, _ in L)
     skin = skin * (1 - teeth[..., None]) + np.array([196, 180, 150.0]) * glow * 0.42 * teeth[..., None]
-    root = step(S + 5 * np.sin(V * 0.13) + 14 * mid, 180, 196) * step(V, -125, -112) * (1 - step(V, 50, 84))
+    root = step(S + 7 * np.sin(V * 0.05 + 1 + SIDE) + 4 * np.sin(V * 0.13), 174, 194) * step(V, -125, -112) * (1 - step(V, 50, 84))
     skin = skin * (1 - 0.72 * root[..., None] * np.array([0.9, 0.94, 0.92]))      # the dark between the hairs
     under = np.clip(blur(beard().a.astype(np.float32), 7) * 1.5 - 0.15, 0, 1)[..., None]
     skin = skin * (1 - under * np.array([0.52, 0.50, 0.42]))
