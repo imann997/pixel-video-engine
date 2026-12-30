@@ -10,7 +10,7 @@ A video is a Python script with one important function: `frame(b)` gets a moment
 
 **Characters** (`engine/sdf.py`, `engine/hand.py`, `videos/onion/boy.py`). A body is described as a mathematical shape: "how far is this point from the surface?" (a signed distance function). The code marches rays into that shape and draws the result in the pixel palette. The hands in the onion video are a jointed 3D mesh that is posed finger by finger.
 
-**Faces and breath** (`videos/passenger`). The old sailor's face is one height map that is lit live. His breath is a few hundred soft balls of mist. Each one slows down, grows, rises and fades, slowly scrolling noise turns them into curls, and the side facing the lamp gets the warm light. Because the noise scrolls exactly once per loop, the film has no seam.
+**Faces and breath** (`videos/passenger`). The old sailor's face is one height map that is lit live. His breath is a few hundred soft balls of mist. Each one slows down, grows, rises and fades, slowly scrolling noise turns them into curls, and whatever is behind the mist loses its sharpness. Because the noise scrolls exactly once per loop, the film has no seam.
 
 **Text** (`engine/captions.py`). Captions rise in word by word and shrink to fit.
 

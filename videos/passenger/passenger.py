@@ -61,7 +61,7 @@ def feels(t):
     x['frown'] = keys(t, (0, 0.20), (2.0, 0.25), (2.85, 0.45), (3.3, 0.0), (10.0, 0.0), (12, 0.20))
     x['smile'] = keys(t, (0, 0.10), (2.0, 0.0), (4.4, 0.0), (5.8, 0.55), (7.3, 1.0), (8.8, 0.95), (10.4, 0.66), (12, 0.10))
     x['squeeze'] = keys(t, (0, 0.05), (4.8, 0.0), (6.2, 0.28), (7.4, 0.55), (8.8, 0.48), (10.5, 0.30), (12, 0.05))
-    x['jaw'] = keys(t, (0, 0.0), (3.0, 0.0), (3.55, 0.48), (4.7, 0.34), (5.8, 0.16), (6.9, 0.62), (8.2, 0.55), (9.6, 0.10), (10.6, 0.0), (12, 0.0))
+    x['jaw'] = keys(t, (0, 0.0), (0.30, 0.0), (0.65, 0.20), (1.30, 0.16), (1.70, 0.0), (3.0, 0.0), (3.55, 0.48), (4.7, 0.34), (5.8, 0.16), (6.9, 0.62), (8.2, 0.55), (8.8, 0.06), (9.15, 0.34), (10.2, 0.26), (10.9, 0.0), (12, 0.0))
     x['pupil'] = keys(t, (0, 0.44), (2.9, 0.44), (3.5, 0.36), (5.0, 0.50), (8.0, 0.52), (10.0, 0.46), (12, 0.44))
     x['wet'] = keys(t, (0, 0.0), (4.6, 0.0), (6.6, 0.85), (7.4, 0.95), (8.2, 0.55), (10.4, 0.15), (12, 0.0))
     x['lookx'] = keys(t, (0, 0.10), (1.6, 0.16), (2.72, 0.16), (2.86, -0.62), (3.6, -0.60), (7.6, 0.55), (8.6, 0.68), (9.5, 0.66), (10.3, 0.20), (12, 0.10))
@@ -81,6 +81,7 @@ def head(t):
     laugh = keys(t, (6.7, 0), (7.1, 1), (8.0, 1), (8.6, 0)) if 6.7 < t < 8.6 else 0
     shake = 0.8 * math.sin(TAU * t * 2.0) * max(0, math.sin(TAU * t / 6)) + 0.8 * laugh * math.sin(TAU * t * 2.4)
     breath = 1.6 * math.sin(TAU * t / 4) + 2.2 * laugh * math.sin(TAU * t * 2.4 - 0.7)      # laughter comes from the chest: the shoulders go first
+    breath += keys(t, (8.4, 0), (9.05, -3.0), (10.5, 3.4), (12, 0)) if t > 8.4 else 0      # one deep breath in, and a long sigh
     return turn, nod + shake, lean, breath
 
 
@@ -200,6 +201,69 @@ def carriage():
     return blur(a[..., 0], 5) + 6 * n, blur(a[..., 1], 5) + 3 * n, blur(a[..., 2], 5) + 3 * n
 
 
+# from, until (seconds), how much, how fast it leaves the mouth: a calm breath, the gasp, three bursts of laughter, the sigh
+BREATHS = ((0.50, 1.35, 0.85, 0.62), (3.30, 4.00, 0.95, 1.25), (7.02, 7.22, 0.60, 1.2), (7.42, 7.62, 0.62, 1.2), (7.84, 8.06, 0.55, 1.1), (9.10, 10.25, 1.10, 1.0))
+
+
+@lru_cache(None)
+def puffs():
+    """every breath is many soft balls of mist: when it is born, how long it lives, its push, its size, its weight"""
+    out = []
+    for i, (a, b, k, v) in enumerate(BREATHS):
+        g = R(700 + i)
+        n = int(20 + 60 * (b - a))
+        for j in range(n):
+            u = (j + g.random()) / n
+            out.append((a + (b - a) * u, g.uniform(1.7, 2.7), v * g.normal(-330, 230), v * g.uniform(30, 170), g.uniform(0.75, 1.3), k * math.sin(math.pi * min(1, 0.12 + u * 0.95)) ** 0.7 / n, g.uniform(0, TAU)))
+    return out
+
+
+@lru_cache(None)
+def curls():
+    """noise without a seam: it scrolls by its own height once in every loop"""
+    n = mist()[0]
+    n = np.concatenate([n, n[::-1]], 0)
+    return np.concatenate([n, n[:, ::-1]], 1)
+
+
+def breathe(a, t):
+    """it is cold in the carriage: his breath hangs in front of him, a little warmer towards the lamp, a little bluer towards the night"""
+    D = np.zeros((H, W), np.float32)
+    for t0, life, vx, vy, size, k, ph in puffs():
+        u = (t - t0) % LOOP
+        if u >= life:
+            continue
+        turn, nod, _, _ = head(t0)
+        slow = (1 - math.exp(-2.6 * u)) / 2.6                                # the air stops it soon, then it only rises and drifts
+        x = 498 + 0.9 * turn + vx * slow - 60 * u - 22 * u * u + 14 * math.sin(2.1 * u + ph) * u
+        y = 420 + 0.6 * nod + vy * slow - 26 * u - 26 * u * u
+        s = size * (9 + 84 * (1 - math.exp(-1.15 * u)))
+        q = k * 165 * (20 / (20 + s)) ** 0.85 * min(1, u / 0.12) * (1 - u / life) ** 1.2
+        m = int(2.2 * s) + 1
+        i0, i1, j0, j1 = max(0, int(x) - m), min(W, int(x) + m), max(0, int(y) - m), min(H, int(y) + m)
+        if i0 < i1 and j0 < j1:
+            D[j0:j1, i0:i1] += q * np.exp(-(((np.arange(i0, i1) - x) / s) ** 2)[None, :] - (((np.arange(j0, j1) - y) / (0.80 * s)) ** 2)[:, None])
+    if D.max() < 0.01:
+        return a, None
+    n = curls()
+    hh, ww = n.shape
+    X, Y = np.meshgrid(np.arange(W), np.arange(H))
+    up = hh * t / LOOP
+    c1 = n[(Y + int(up)) % hh, X]
+    c2 = n[((Y * 2 + 110 * (c1 - 0.5)).astype(int) + int(2 * up)) % hh, (X * 1.6 + 130 * (c1 - 0.5)).astype(int) % ww]
+    d = D * (0.10 + 3.0 * np.clip(c1 - 0.12, 0, 1) ** 1.5 * (0.35 + 1.2 * c2))          # curls and holes that rise with it
+    d = blur(d.astype(np.float32), 2)
+    k, wh = glow(t)
+    side = np.clip(0.80 - (X - 180) / 760, 0.06, 0.94)[..., None]            # one soft change from the lamp's side to the night's side
+    warm, cold = np.array([236, 208, 182.0]) * (0.92 - 0.22 * min(1, k)), np.array([186, 200, 222.0]) * (0.80 + 0.16 * min(1, k))
+    col = (warm * side + cold * (1 - side)) * (0.90 + 0.20 * np.clip(blur(d, 14), 0, 1))[..., None]
+    al = 0.66 * (1 - np.exp(-0.85 * d))
+    veil = np.clip(al * 1.7, 0, 1)[..., None]                                # what is behind mist loses its sharpness
+    a = a * (1 - veil) + np.stack([blur(a[..., q].astype(np.float32), 3) for q in range(3)], -1) * veil
+    al = np.clip(np.round(al * 26 + np.tile(BAYER, (H // 4, W // 4)) * 0.9) / 26, 0, 1)[..., None]
+    return a * (1 - 0.80 * al) + col * al * 0.92, veil
+
+
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.47)
 
 
@@ -292,14 +356,16 @@ def frame_at(t):
     mx, my = up(mx), up(my)
     x, y = XX, YY
     for _ in range(3):                                                       # where did this pixel come from?
-        i, j = np.clip((x * 2).astype(int), 0, W * 2 - 1), np.clip((y * 2).astype(int), 0, H * 2 - 1)
+        i, j = np.clip((x * 2).astype(int), 0, W * 2 - 1), np.clip(np.abs(y * 2).astype(int), 0, H * 2 - 1)
         x, y = XX - mx[j, i], YY - my[j, i]
-    i, j = np.clip(x.astype(int), 0, W - 1), np.clip(y.astype(int), 0, H - 1)
+    i, j = np.clip(x.astype(int), 0, W - 1), np.clip(np.abs(y).astype(int), 0, H - 1)
     back = np.repeat(np.repeat(behind(t), 2, 0), 2, 1)
     out = np.where(m[j, i][..., None], him[j, i], back)
     small = out[::2, ::2]
-    g = glass(small, t) - small
-    out = np.clip(out + np.repeat(np.repeat(g, 2, 0), 2, 1), 0, 255) * vignette()
+    big = lambda q: np.repeat(np.repeat(q, 2, 0), 2, 1)
+    misty, veil = breathe(small, t)
+    fine = out - big(small)                                                  # the finest detail, which mist swallows
+    out = np.clip(big(glass(misty, t)) + (fine if veil is None else fine * (1 - big(veil))), 0, 255) * vignette()
     return finish(out)
 
 

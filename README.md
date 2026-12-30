@@ -40,7 +40,7 @@ The code is in [videos/train](videos/train).
 
 His face is one relief: every pixel knows how far it stands out. Lamps and the glow outside light it live, so a raised eyebrow or a smile changes the shadows by itself. An expression is just a few numbers, like how far the eyelids are open. The close-up of his eye is the same face, drawn again from much nearer.
 
-It is cold in the train, so you can see his breath when he gasps, laughs and sighs. It is made of a few hundred soft balls of mist that slow down, grow, rise and dissolve. The side facing the lamp is warm, the side facing the night is blue.
+It is cold in the train, so you can see his breath when he gasps, laughs and sighs. It is made of a few hundred soft balls of mist that slow down, grow, rise and dissolve. The mist is a little warmer near the lamp, and it blurs the beard behind it.
 
 The code is in [videos/passenger](videos/passenger).
 

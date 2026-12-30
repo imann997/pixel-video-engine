@@ -215,7 +215,7 @@ The separate critic sent him back twice. The first time the tear looked like an 
 
 **Learned:** people look hardest at a face, so it needed one good still picture first, and only then movement.
 
-A day later I noticed that something was missing. He wears a beanie, so it has to be cold, but you couldn't see his breath. Now you can: when he gasps, when he laughs, and in one long sigh at the end. The first try looked like a small flame on his lip, the next ones were either invisible in front of his beard or had edges like cut paper.
+A day later I noticed that something was missing. He wears a beanie, so it has to be cold, but you couldn't see his breath. Now you can: when he gasps, when he laughs, and in one long sigh at the end. The first try looked like a small flame on his lip. A later one looked fine at first, but the critic failed it: in front of the beard the mist split into a brown and a blue patch, like a stain. Now it is one pale cloud that blurs the hair behind it.
 
 ---
 

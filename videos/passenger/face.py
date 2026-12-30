@@ -485,6 +485,7 @@ def brows(b10, f10):
             if g.random() > 0.16 + 0.84 * thin ** 1.3:
                 continue
             sx = 17 + 125 * t - 5 * f + g.normal(0, 5.0) * (1 - thin)
+            alone = sx + 5 * f < 21                                          # a single hair over the nose looks like a scratch
             y = -45 - 13 * b * (1 - 0.25 * abs((sx - P) / EW)) + 5 * f * math.exp(-(sx / 45) ** 2) - 8 * max(-1, 1 - ((sx - 92) / 84) ** 2) + 9
             y += g.uniform(-1, 1) * (10.5 * math.sin(math.pi * min(1, 0.10 + 0.90 * t)) ** 0.6)
             a = -1.15 + 1.45 * min(1, t * 1.25) + float(np.clip(g.normal(0, 0.22), -0.34, 0.28))
@@ -493,7 +494,9 @@ def brows(b10, f10):
                 a += 0.10
                 x, y = x + s * math.cos(a) * L / 6, y + math.sin(a) * L / 6
                 Q.append((x, y))
-            B.strand(Q, g.uniform(0.8, 1.35), 0.35, (0.05 + 0.25 * g.random(), 0.25 + 0.4 * g.random(), 0.55 + 0.45 * g.random())[layer])
+            w, c = g.uniform(0.8, 1.35), (0.05 + 0.25 * g.random(), 0.25 + 0.4 * g.random(), 0.55 + 0.45 * g.random())[layer]
+            if not alone:
+                B.strand(Q, w, 0.35, c)
     return B
 
 
