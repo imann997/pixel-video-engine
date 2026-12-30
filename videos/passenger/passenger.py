@@ -214,7 +214,7 @@ def puffs():
         n = int(20 + 60 * (b - a))
         for j in range(n):
             u = (j + g.random()) / n
-            out.append((a + (b - a) * u, g.uniform(1.7, 2.7), v * g.normal(-330, 230), v * g.uniform(-25, 100), g.uniform(0.75, 1.3), k * math.sin(math.pi * min(1, 0.12 + u * 0.95)) ** 0.7 / n, g.uniform(0, TAU)))
+            out.append((a + (b - a) * u, g.uniform(1.7, 2.7), v * g.normal(-40, 260), v * g.uniform(-60, 150), g.uniform(0.75, 1.3), k * math.sin(math.pi * min(1, 0.12 + u * 0.95)) ** 0.7 / n, g.uniform(0, TAU)))
     return out
 
 
@@ -235,10 +235,10 @@ def breathe(a, t):
             continue
         turn, nod, _, _ = head(t0)
         slow = (1 - math.exp(-2.6 * u)) / 2.6                                # the air stops it soon, then it only rises and drifts
-        x = 498 + 0.9 * turn + 13 * math.sin(5 * ph) + vx * slow - 60 * u - 22 * u * u + 14 * math.sin(2.1 * u + ph) * u
-        y = 412 + 0.6 * nod + vy * slow - 26 * u - 26 * u * u
-        s = size * (9 + 84 * (1 - math.exp(-1.15 * u)))
-        q = k * 165 * (20 / (20 + s)) ** 0.85 * min(1, u / 0.12) * (1 - u / life) ** 1.2
+        x = 498 + 0.9 * turn + 20 * math.sin(5 * ph) + vx * slow - 30 * u - 92 * u * u + 14 * math.sin(2.1 * u + ph) * u
+        y = 412 + 0.6 * nod + vy * slow - 18 * u - 34 * u * u
+        s = size * (13 + 92 * (1 - math.exp(-1.15 * u)))
+        q = k * 165 * (20 / (20 + s)) ** 0.85 * min(1, 0.14 + u / 0.50) * (0.95 + 1.15 * min(1.0, max(0.0, (430 - x) / 190))) * (1 - u / life) ** 1.15
         m = int(2.2 * s) + 1
         i0, i1, j0, j1 = max(0, int(x) - m), min(W, int(x) + m), max(0, int(y) - m), min(H, int(y) + m)
         if i0 < i1 and j0 < j1:
@@ -251,14 +251,14 @@ def breathe(a, t):
     up = hh * t / LOOP
     c1 = n[(Y + int(up)) % hh, X]
     c2 = n[((Y * 2 + 110 * (c1 - 0.5)).astype(int) + int(2 * up)) % hh, (X * 1.6 + 130 * (c1 - 0.5)).astype(int) % ww]
-    d = D * (0.10 + 3.0 * np.clip(c1 - 0.12, 0, 1) ** 1.5 * (0.35 + 1.2 * c2))          # curls and holes that rise with it
+    d = D * (0.30 + 1.9 * np.clip(c1 - 0.10, 0, 1) ** 1.3 * (0.45 + 0.9 * c2))          # curls and holes that rise with it
     d = blur(d.astype(np.float32), 2)
     k, wh = glow(t)
     side = np.clip(0.80 - (X - 180) / 760, 0.06, 0.94)[..., None]            # one soft change from the lamp's side to the night's side
     warm, cold = np.array([236, 208, 182.0]) * (0.92 - 0.22 * min(1, k)), np.array([186, 200, 222.0]) * (0.80 + 0.16 * min(1, k))
     col = (warm * side + cold * (1 - side)) * (0.90 + 0.20 * np.clip(blur(d, 14), 0, 1))[..., None]
-    al = 0.66 * (1 - np.exp(-0.85 * d)) * min(1.0, max(0.0, D.max() / 0.10 - 0.1))      # the last trace fades, it does not switch off
-    veil = np.clip(al * 1.7, 0, 1)[..., None]                                # what is behind mist loses its sharpness
+    al = 0.60 * (1 - np.exp(-0.80 * d)) * min(1.0, max(0.0, D.max() / 0.10 - 0.1))      # the last trace fades, it does not switch off
+    veil = np.clip(al * 1.05, 0, 1)[..., None]                                # what is behind mist loses its sharpness
     a = a * (1 - veil) + np.stack([blur(a[..., q].astype(np.float32), 3) for q in range(3)], -1) * veil
     al = np.clip(np.round(al * 26 + np.tile(BAYER, (H // 4, W // 4)) * 0.9) / 26, 0, 1)[..., None]
     return a * (1 - 0.80 * al) + col * al * 0.92, veil
