@@ -314,7 +314,7 @@ def eyes(out, x, up, lo, inside, E, lights, sh, mirror=None):
     if x['wet'] > 0:                                                         # tears stand on the lower lid
         rise = (0.8 + 2.6 * x['wet']) * np.clip(1.15 - E ** 2, 0, 1)           # water stands highest in the middle
         k = (V > lo - 2.0 - rise) * (V < lo - 2.0) * 0.09 * x['wet']
-        rim = np.exp(-((V - lo + 2.0 + rise) / (0.45 if Z > 1 else 0.7)) ** 2) * 0.70 * x['wet'] * np.clip(1.6 * np.sin(E * 4.2 + 1.1) ** 4 + 0.08, 0, 1)
+        rim = np.exp(-((V - lo + 2.0 + rise) / (0.70 if Z > 1 else 1.0)) ** 2) * 0.42 * x['wet'] * (0.25 + 0.75 * np.sin(E * 2.1 + 0.9) ** 2)
         k = np.maximum(k, rim)
         col = col * (1 - k[..., None]) + (np.array([184, 220, 246.0]) * (0.40 + 0.75 * lum)) * k[..., None]
     grey = col.mean(-1, keepdims=True)

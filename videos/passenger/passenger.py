@@ -61,7 +61,7 @@ def feels(t):
     x['frown'] = keys(t, (0, 0.20), (2.0, 0.25), (2.85, 0.45), (3.3, 0.0), (10.0, 0.0), (12, 0.20))
     x['smile'] = keys(t, (0, 0.10), (2.0, 0.0), (4.4, 0.0), (5.8, 0.55), (7.3, 1.0), (8.8, 0.95), (10.4, 0.66), (12, 0.10))
     x['squeeze'] = keys(t, (0, 0.05), (4.8, 0.0), (6.2, 0.28), (7.4, 0.55), (8.8, 0.48), (10.5, 0.30), (12, 0.05))
-    x['jaw'] = keys(t, (0, 0.0), (0.30, 0.0), (0.65, 0.20), (1.30, 0.16), (1.70, 0.0), (3.0, 0.0), (3.55, 0.48), (4.7, 0.34), (5.8, 0.16), (6.9, 0.62), (8.2, 0.55), (8.8, 0.06), (9.15, 0.34), (10.2, 0.26), (10.9, 0.0), (12, 0.0))
+    x['jaw'] = keys(t, (0, 0.0), (0.20, 0.0), (0.55, 0.52), (1.15, 0.46), (1.70, 0.0), (2.95, 0.0), (3.32, 0.86), (4.1, 0.70), (4.7, 0.34), (5.8, 0.16), (6.9, 0.62), (8.2, 0.55), (8.75, 0.06), (9.12, 0.62), (10.1, 0.50), (10.9, 0.0), (12, 0.0))
     x['pupil'] = keys(t, (0, 0.44), (2.9, 0.44), (3.5, 0.36), (5.0, 0.50), (8.0, 0.52), (10.0, 0.46), (12, 0.44))
     x['wet'] = keys(t, (0, 0.0), (4.6, 0.0), (6.6, 0.85), (7.4, 0.95), (8.2, 0.55), (10.4, 0.15), (12, 0.0))
     x['lookx'] = keys(t, (0, 0.10), (1.6, 0.16), (2.72, 0.16), (2.86, -0.62), (3.6, -0.60), (7.6, 0.55), (8.6, 0.68), (9.5, 0.66), (10.3, 0.20), (12, 0.10))
@@ -214,7 +214,7 @@ def puffs():
         n = int(20 + 60 * (b - a))
         for j in range(n):
             u = (j + g.random()) / n
-            out.append((a + (b - a) * u, g.uniform(1.7, 2.7), v * g.normal(-330, 230), v * g.uniform(30, 170), g.uniform(0.75, 1.3), k * math.sin(math.pi * min(1, 0.12 + u * 0.95)) ** 0.7 / n, g.uniform(0, TAU)))
+            out.append((a + (b - a) * u, g.uniform(1.7, 2.7), v * g.normal(-330, 230), v * g.uniform(-25, 100), g.uniform(0.75, 1.3), k * math.sin(math.pi * min(1, 0.12 + u * 0.95)) ** 0.7 / n, g.uniform(0, TAU)))
     return out
 
 
@@ -235,8 +235,8 @@ def breathe(a, t):
             continue
         turn, nod, _, _ = head(t0)
         slow = (1 - math.exp(-2.6 * u)) / 2.6                                # the air stops it soon, then it only rises and drifts
-        x = 498 + 0.9 * turn + vx * slow - 60 * u - 22 * u * u + 14 * math.sin(2.1 * u + ph) * u
-        y = 420 + 0.6 * nod + vy * slow - 26 * u - 26 * u * u
+        x = 498 + 0.9 * turn + 13 * math.sin(5 * ph) + vx * slow - 60 * u - 22 * u * u + 14 * math.sin(2.1 * u + ph) * u
+        y = 412 + 0.6 * nod + vy * slow - 26 * u - 26 * u * u
         s = size * (9 + 84 * (1 - math.exp(-1.15 * u)))
         q = k * 165 * (20 / (20 + s)) ** 0.85 * min(1, u / 0.12) * (1 - u / life) ** 1.2
         m = int(2.2 * s) + 1
@@ -257,7 +257,7 @@ def breathe(a, t):
     side = np.clip(0.80 - (X - 180) / 760, 0.06, 0.94)[..., None]            # one soft change from the lamp's side to the night's side
     warm, cold = np.array([236, 208, 182.0]) * (0.92 - 0.22 * min(1, k)), np.array([186, 200, 222.0]) * (0.80 + 0.16 * min(1, k))
     col = (warm * side + cold * (1 - side)) * (0.90 + 0.20 * np.clip(blur(d, 14), 0, 1))[..., None]
-    al = 0.66 * (1 - np.exp(-0.85 * d))
+    al = 0.66 * (1 - np.exp(-0.85 * d)) * min(1.0, max(0.0, D.max() / 0.10 - 0.1))      # the last trace fades, it does not switch off
     veil = np.clip(al * 1.7, 0, 1)[..., None]                                # what is behind mist loses its sharpness
     a = a * (1 - veil) + np.stack([blur(a[..., q].astype(np.float32), 3) for q in range(3)], -1) * veil
     al = np.clip(np.round(al * 26 + np.tile(BAYER, (H // 4, W // 4)) * 0.9) / 26, 0, 1)[..., None]
