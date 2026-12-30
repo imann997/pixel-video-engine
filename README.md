@@ -2,14 +2,14 @@
 
 Videos made entirely from code: the pictures, the movement, the music and the sound effects. No stock footage, no samples and no video editor.
 
-I started in November 2026. Since then I've used it to make pixel-art explainers like "Why do onions make you cry?", a 3D film where a jet upgrades from 8-bit to neon over 20 versions, and the loops below. The newest ones are in this repo.
+I started in November 2026. Since then I've used it to make short pixel-art explainers, a 3D film where a jet upgrades from 8-bit to neon over 20 versions, and the two loops below. A selection of them is in this repo.
 
 I directed the project step by step and built it with [Claude Code](https://claude.com/claude-code), which wrote the code from my instructions. See [my role](#my-role).
 
 <p align="center">
 <img src="docs/night-train.webp" width="100%" alt="A steam train crosses a mirror sea while a whole day passes: sunset, a night with aurora and a whale made of starlight, dawn, and a blue morning">
 <img src="docs/jet.webp" width="29.2%" alt="A jet that gets better version by version, from 8-bit to a neon city in 3D">
-<img src="docs/passenger.webp" width="69.2%" alt="An old sailor in a train at night sees a glowing whale. It is mirrored in his eye, and he laughs and cries">
+<img src="docs/passenger.webp" width="69.2%" alt="An old sailor in a cold train at night sees a glowing whale. It is mirrored in his eye, he laughs and cries, and his breath hangs in the air">
 </p>
 
 *Top: Night Train, a whole day in one loop. Left: a jet in 20 versions, rendered in 3D. Right: The Passenger, a face with feelings. Everything you see is drawn by code.*
@@ -22,7 +22,7 @@ I directed the project step by step and built it with [Claude Code](https://clau
 - Animate characters with moods, tears, and hands that hold things
 - Render only the parts that changed since the last time
 - Check a finished video for jumps, flicker, things that vanish in a single frame, text that is too short to read, and text hidden behind app buttons
-- Prepare a video for review by a separate AI critic
+- Prepare a video for two separate AI judges, one for quality and one for the idea and the story
 - Help cast, record and pick an AI narrator
 - Render a 3D film on the graphics card (WebGPU)
 
@@ -40,6 +40,8 @@ The code is in [videos/train](videos/train).
 
 His face is one relief: every pixel knows how far it stands out. Lamps and the glow outside light it live, so a raised eyebrow or a smile changes the shadows by itself. An expression is just a few numbers, like how far the eyelids are open. The close-up of his eye is the same face, drawn again from much nearer.
 
+It is cold in the train, so you can see his breath when he gasps, laughs and sighs. It is made of a few hundred soft balls of mist that slow down, grow, rise and dissolve. The side facing the lamp is warm, the side facing the night is blue.
+
 The code is in [videos/passenger](videos/passenger).
 
 ## My role
@@ -49,10 +51,10 @@ I directed this like a producer: I decided what to make, gave instructions step 
 - **Direction:** I chose the topics and the style, gave the references, and dropped what didn't work, including the whole first engine.
 - **Review:** I caught the problems that made the videos look wrong, such as glitchy motion, a label pointing at the wrong thing, captions that were gone too fast, bad hands, and sleeves that weren't attached to the arms.
 - **Sound:** I asked for music that builds up to a payoff. Every video since has been built around that.
-- **Character:** I turned down several designs until one fit the story, then asked for the detail that he goes bald when his hair becomes a "?".
-- **Workflow:** I had the idea of a separate AI critic that takes no part in making the video, because Claude kept missing its own mistakes.
+- **Character:** I turned down several designs until one fit the story.
+- **Workflow:** I had the idea of a separate AI critic that takes no part in making the video, because Claude kept missing its own mistakes. Later I split the job in two: one judge for quality, and one who only asks whether anybody would want to watch it.
 - **3D:** I rendered the jet film on my own PC.
-- **Showcase:** I asked for Night Train, a video that only has to look stunning, because my other ones were made to explain something.
+- **Showcase:** I asked for videos that only have to look stunning, because my other ones were made to explain something. For The Passenger, details like the visible breath came from me: he wears a beanie, so it has to be cold.
 
 Claude Code's part was turning those instructions into Python and shader code, running it, and fixing what I or the critic found.
 
@@ -96,7 +98,7 @@ Every video is a script with a function that gets a moment in time and returns o
 engine/    drawing, camera, captions, 3D shapes, sound
 videos/    train, passenger, jet, onion, mosquito, popcorn
 voice/     casting, recording, choosing and mixing a narrator
-checks/    automatic checks and the critic's job description
+checks/    automatic checks and the job descriptions of the two judges
 docs/      more detail and pictures
 history/   the first engine and how the project developed
 ```
@@ -105,13 +107,13 @@ More in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## What went into it
 
-I have spent well over 10 hours on this so far: prompting, watching, tweaking and doing the 3D rendering.
+I have spent roughly 25 to 30 hours on this so far, estimated from the chat logs: prompting, watching, tweaking and doing the 3D rendering.
 
 ![Eight of the videos in the order they were made](history/images/progress.jpg)
 
 - **27–29 November:** eight videos with the first engine: a lock, keyboard switches, Plato's cave and five PC parts. Several were remade two to four times.
 - **26–27 December:** I came back, saw that the old videos looked glitchy and plain, and dropped that engine. The mosquito, jet and popcorn videos were made with new ones, including a 3D engine for the jet.
-- **27–29 December:** my PC went in for repair, so I continued from a Chromebook with Claude Code in the cloud. That is where the onion video and the critic workflow come from.
+- **27–30 December:** my PC went in for repair, so I continued from a Chromebook with Claude Code in the cloud. The onion video, Night Train and The Passenger come from there, and so do the two judges. I also made three more explainers that are not in this repo.
 
 **[Read the full history, with pictures and dates](history/HISTORY.md).** The work was done before it was put on GitHub, so the commit dates are later.
 
@@ -120,13 +122,13 @@ These are the main things that got better along the way:
 | Problem | What changed | Result |
 |---|---|---|
 | Early videos looked "a bit glitchy" | Objects move in steps of one screen pixel, and the camera can sit between pixels | Pixels that jump back and forth went from 10–28 % to about 5–6 % in the explainers. The jet is at 14 %, with its rain and rushing lights |
-| Every small fix meant a full render | Unchanged parts are reused | On a 4-core cloud machine, a full render of the onion video took about 5–6 minutes, and small fixes about 1–2.5 |
+| Every small fix meant a full render | Unchanged parts are reused | On a 4-core cloud machine, a full render of an explainer takes about 5–6 minutes, and small fixes about 1–3 |
 | Hands looked wrong again and again | Switched from hand-made shapes to a jointed 3D hand model | Hands that hold a knife believably |
-| Obvious mistakes kept reaching me | A separate critic reviews the video first | It failed the onion video three times, across two versions, before it passed the shorter cut |
-| The onion video was too slow | Stronger opening, and the pay-off comes earlier | 50 s became 41.5 s |
+| Obvious mistakes kept reaching me | A separate critic reviews the video first | It failed the first video it saw three times, across two versions, before it passed |
+| Well-made videos with a weak idea | A second judge scores the ideas before anything is drawn | For the newest video it turned down all six ideas and suggested a better one, which got made |
 | AI voices screeched on exciting words | Calmer directions, plus a check that measures pitch jumps | In the voice I tested most, jumps of about 12 semitones or more became mostly 5 or less |
 
-The goal was to set the engine up once, so I can make videos I like without starting from zero each time. New videos can now reuse the camera, captions, sound tools and checks, but each one still needs its own scenes and a lot of watching.
+The goal was to set the engine up once, so I can make good videos with little input from me. On 30 December I put that to the test: I asked for a new video, went to sleep, and in the morning it was finished, after five versions and nine reviews by the two judges. Each video still needs its own scenes, and I still have the last word.
 
 ## What I learned
 
@@ -134,32 +136,39 @@ The goal was to set the engine up once, so I can make videos I like without star
 
 **Claude is weak at anatomy.** Hands, elbows and sleeves were wrong many times, even after I had pointed out similar problems.
 
-**The idea matters more than the look.** A doorbell video worked technically, but it had nothing to discover, so it was boring. Good topics have something hidden inside.
+**The idea matters more than the look.** A doorbell video worked technically, but it had nothing to discover, so it was boring. A later explainer even passed the quality check and still wasn't worth posting. Good topics have something hidden inside.
 
 **An AI is not good at finding its own mistakes.** Claude would finish a video, believe it was fine, and miss errors that were obvious to me. When I pointed one out, it often fixed only that one and introduced another.
 
-So I had the idea of using a **separate agent as a critic**. It takes no part in making the video and gets no explanation of what was changed. It goes through sheets of frames from start to finish, then looks at risky moments frame by frame, and checks anatomy, sizes, continuity and pacing. It noticed things I had missed. For example, the character was already using a clean, sharp knife while crying, in a video whose advice is to use a sharp knife.
+So I had the idea of using a **separate agent as a critic**. It takes no part in making the video and gets no explanation of what was changed. It goes through sheets of frames from start to finish, then looks at risky moments frame by frame, and checks anatomy, sizes, continuity and glitches. It finds things that I would otherwise have to find myself, like hands that turned dark brown in the shade.
+
+**One judge is not enough.** At first the critic also had to say whether the video was interesting. Those are two different jobs, so I split them. The second judge knows short videos: it says where people would swipe away, whether every line leads to the next one, and whether anybody would send it to a friend. Neither of them is told what the other one said.
+
+**It has to be judged again after every change.** Once I got a new ending that nobody had checked, and it felt abrupt right away.
 
 The workflow is now:
 
-1. I pick the topic and direction, and Claude makes a rough version without the voiceover.
-2. The critic reviews it and lists what is wrong.
-3. Claude fixes the list in one go, and the critic can check again.
-4. I watch it, decide what still has to change, and approve the final version.
+1. Claude collects ideas, and the second judge scores them. "None of these" is an allowed answer.
+2. Claude checks the facts and makes a rough version.
+3. The second judge looks at the hook, the flow and the ending of the rough version.
+4. The critic looks for mistakes. Claude fixes them, and a new critic checks the new file.
+5. I watch and listen to it, decide what still has to change, and approve the final version.
+
+The job descriptions of both are in [checks/video-critic.md](checks/video-critic.md) and [checks/shorts-specialist.md](checks/shorts-specialist.md).
 
 I still judge the sound myself, because Claude can't hear it. A review isn't free, but it saves me from finding mistakes one at a time and asking for a new version after each one.
 
 ## Limits
 
 - It is a personal project, not a polished tool. The scripts are dense, and there are no unit tests.
-- The critic looks at still frames. It can't watch a video in real time or hear it.
+- Both judges look at still frames. They can't watch a video in real time or hear it.
 - The jet film was not re-rendered after I reorganized the files for GitHub, because it needs my PC's graphics card. I only checked that its code loads and its soundtrack builds.
 
 ## What's next
 
-- Choose a final narrator for the onion video
+- Compare what the second judge predicted with what real viewers do, now that the videos are going online
+- Find a narrator whose licence allows commercial use
 - Re-render the jet film on my PC
-- Make more videos and see from real viewer data what keeps people watching
 
 ## Licence
 

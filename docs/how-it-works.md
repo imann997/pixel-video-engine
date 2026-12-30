@@ -10,6 +10,8 @@ A video is a Python script with one important function: `frame(b)` gets a moment
 
 **Characters** (`engine/sdf.py`, `engine/hand.py`, `videos/onion/boy.py`). A body is described as a mathematical shape: "how far is this point from the surface?" (a signed distance function). The code marches rays into that shape and draws the result in the pixel palette. The hands in the onion video are a jointed 3D mesh that is posed finger by finger.
 
+**Faces and breath** (`videos/passenger`). The old sailor's face is one height map that is lit live. His breath is a few hundred soft balls of mist. Each one slows down, grows, rises and fades, slowly scrolling noise turns them into curls, and the side facing the lamp gets the warm light. Because the noise scrolls exactly once per loop, the film has no seam.
+
 **Text** (`engine/captions.py`). Captions rise in word by word and shrink to fit.
 
 ## Sound
@@ -36,5 +38,8 @@ Frames are drawn by several processes at once, in parts of 90 frames. Each part 
 |---|---|
 | `checks/check_video.py` | sudden jumps, frozen frames, jitter, flashes, darkness, loudness |
 | `checks/words_check.py` | words that are shown too briefly or sit under an app's buttons |
+| `checks/find_pops.py` | things that appear or vanish in a single frame, even small ones |
 | `checks/review_pack.py` | makes the picture sheets the critic looks at |
-| `checks/video-critic.md` | the job description of the independent critic |
+| `checks/watch_pack.py` | makes a timeline for the second judge: pictures, spoken words, loudness and movement together |
+| `checks/video-critic.md` | the job description of the critic, who only looks at quality |
+| `checks/shorts-specialist.md` | the job description of the second judge, who only looks at the idea, the story and the viewer |

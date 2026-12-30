@@ -1,16 +1,16 @@
 # How this engine got here
 
-One month, 12 finished videos and 27 versions, and then a 13th video made in the cloud.
+One month, 12 finished videos and 27 versions on my own PC, and then a second part made in the cloud.
 
 ![Eight videos in the order they were made](images/progress.jpg)
 
-The current engine made the bottom row, from the mosquito onwards, and later the onion video. Everything before that is **history, not reference**: it shows where I started and what I learned, but please don't copy the old look.
+The current engine made the bottom row, from the mosquito onwards, and everything after it. Everything before that is **history, not reference**: it shows where I started and what I learned, but please don't copy the old look.
 
 I chose the ideas, gave the references, directed each step and decided what was good enough. Claude Code wrote the drawing, animation and sound code from those instructions. Most of the progress came from looking at a finished version, saying what felt wrong, and making it again.
 
 ## Timeline
 
-Times are local, and mark when each version was finished. The onion video came after this table, in [chapter 4](#chapter-4-the-onion-video-in-the-cloud-27-to-29-december).
+Times are local, and mark when each version was finished. What came after this table is in chapters [4](#chapter-4-the-onion-video-in-the-cloud-27-to-29-december) to [7](#chapter-7-two-judges-and-a-night-off-29-to-30-december).
 
 | Date | Time | What happened |
 |---|---|---|
@@ -191,7 +191,7 @@ It failed the onion video three times across two versions. It noticed that the p
 
 The first voice I liked came from a free plan that does not allow commercial use. I found that out by doing my own research, after a lot of work had gone into it. I then tried 16 voices from tools that do allow it. Many screeched on the same words, because the directions asked for excitement exactly there.
 
-**Learned:** check the licence before using anything. The final voice is not chosen yet.
+**Learned:** check the licence before using anything. The video went online with the free voice in the end, so I don't earn money with it. A voice for commercial use is still open.
 
 ---
 
@@ -214,6 +214,22 @@ I also wanted something with a character and real expressions. Not a cartoon, bu
 The separate critic sent him back twice. The first time the tear looked like an emoji and the folds of his smile looked like extra nostrils. The second time the tear showed up on his closed eyelid for a moment.
 
 **Learned:** people look hardest at a face, so it needed one good still picture first, and only then movement.
+
+A day later I noticed that something was missing. He wears a beanie, so it has to be cold, but you couldn't see his breath. Now you can: when he gasps, when he laughs, and in one long sigh at the end. The first try looked like a small flame on his lip, the next ones were either invisible in front of his beard or had edges like cut paper.
+
+---
+
+## Chapter 7: two judges and a night off (29 to 30 December)
+
+The critic had two jobs: finding mistakes, and saying whether the video was interesting. A video can pass one and fail the other. One explainer was made cleanly, passed the inspection, and still wasn't worth posting, because the idea itself didn't work.
+
+So I split the job. The critic only looks at quality now. A second judge only cares about the viewer: is the idea good, where would people swipe away, does every line lead to the next one, and would anybody send it to a friend?
+
+I also learned that both have to look again after every change. One video got a new ending after its last review. Nobody had checked how it flowed, and I noticed right away that it was abrupt.
+
+In the night before 30 December I tried the whole thing without me. I asked for a new video and went to sleep. The second judge turned down all six ideas and suggested a better one. After five versions and nine reviews the video was finished in the morning.
+
+**Learned:** the idea needs a judge before the first picture is drawn, not after the last one.
 
 ---
 
@@ -238,4 +254,4 @@ On 27 December I went back to Plato's cave. A 3D-rendered remake went the wrong 
 
 ## About these dates
 
-They come from the saved chat log and the original video files, and the pictures are frames from the real versions. Quotes are my own words with the spelling tidied. Most of this page was written on 28 December 2026; chapter 4 was added on 29 December. The code was added to GitHub after the work was done, so commit dates are later than the dates above.
+They come from the saved chat log and the original video files, and the pictures are frames from the real versions. Quotes are my own words with the spelling tidied. Most of this page was written on 28 December 2026. Chapters 4 to 6 were added on 29 December, chapter 7 on 30 December. The code was added to GitHub after the work was done, so commit dates are later than the dates above.

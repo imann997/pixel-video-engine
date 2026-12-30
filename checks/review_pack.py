@@ -1,4 +1,4 @@
-"""Pictures for the critic. Whole film:   review_pack.py film.mp4 out/
+"""Pictures for the critic. Whole film:   review_pack.py film.mp4 out/ [--script script.json]
 One moment:   review_pack.py film.mp4 out/ --at 12.5 [--crop x,y,w,h] [--zoom 2]
 Slow motion:  review_pack.py film.mp4 out/ --from 1.2 --to 2.2 --step 0.05 [--crop x,y,w,h]
 Prints the files it wrote."""
@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 a = argparse.ArgumentParser()
 a.add_argument('film'), a.add_argument('out')
 a.add_argument('--at', type=float), a.add_argument('--from', dest='t0', type=float), a.add_argument('--to', dest='t1', type=float)
+a.add_argument('--script')
 a.add_argument('--step', type=float, default=1 / 6), a.add_argument('--crop'), a.add_argument('--zoom', type=float, default=1)
 a = a.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -56,4 +57,6 @@ else:
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', a.film, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], stdout=subprocess.PIPE).stdout, np.float32)
     with open(os.path.join(a.out, 'sound.txt'), 'a') as f:
         f.write('loudness in dB per half second:\n' + ' '.join(f'{i / 2:.1f}:{20 * np.log10(np.sqrt((x[i * 8000:(i + 1) * 8000] ** 2).mean()) + 1e-6):.0f}' for i in range(len(x) // 8000)) + '\n')
+        if a.script:
+            f.write('what is said, in seconds:\n' + ''.join(f'{p:.2f}-{q:.2f}  {t}\n' for p, q, t in json.load(open(a.script))))
     print(os.path.join(a.out, 'sound.txt'))
