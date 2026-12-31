@@ -14,8 +14,6 @@ I directed the project step by step and built it with [Claude Code](https://clau
 
 **▶ Watch with sound: [Night Train](docs/night-train.mp4) · [Jet](docs/jet.mp4) · [The Passenger](docs/the-passenger.mp4)**
 
-**Jet in full quality:** [4K, 284 MB](https://github.com/imann997/pixel-video-engine/releases/download/jet/jet_4k.mp4) · [1080p, 112 MB](https://github.com/imann997/pixel-video-engine/releases/download/jet/jet_1080.mp4)
-
 *Top: Night Train, a whole day in one loop. Left: a jet in 20 versions, rendered in 3D. Right: The Passenger, a face with feelings.*
 
 ![Two moments each from the mosquito and popcorn videos](docs/explainers.jpg)
