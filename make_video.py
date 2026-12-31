@@ -28,9 +28,10 @@ def main():
     os.makedirs(out, exist_ok=True)
     film, song = os.path.join(out, name + '.mp4'), os.path.join(out, name + '.wav')
     if what == 'preview':
-        code = f'import {script} as m; print(m.BEATS)'
-        beats = float(subprocess.run([sys.executable, '-W', 'ignore', '-c', code], cwd=folder, capture_output=True, text=True, check=True).stdout)
-        run(folder, script + '.py', 'sheet', os.path.join(out, name + '.png'), ','.join(f'{beats * (i + 0.5) / 24:.2f}' for i in range(24)), '8', '0.25')
+        unit = 'LOOP' if name in ('train', 'passenger') else 'BEATS'         # the two loops count in seconds, the explainers in beats
+        code = f'import {script} as m; print(m.{unit})'
+        length = float(subprocess.run([sys.executable, '-W', 'ignore', '-c', code], cwd=folder, capture_output=True, text=True, check=True).stdout)
+        run(folder, script + '.py', 'sheet', os.path.join(out, name + '.png'), ','.join(f'{length * (i + 0.5) / 24:.2f}' for i in range(24)), '8', '0.25')
         print('wrote', os.path.join(out, name + '.png'))
     elif what == 'check':
         if not os.path.exists(film):

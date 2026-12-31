@@ -14,7 +14,7 @@ def line(good, name, text):
 
 
 print('--- 1. explainer videos')
-ok2d &= line(sys.version_info >= (3, 9), 'Python', sys.version.split()[0] + ('' if sys.version_info >= (3, 9) else '  (3.10 or newer, from python.org)'))
+ok2d &= line(sys.version_info >= (3, 10), 'Python', sys.version.split()[0] + ('' if sys.version_info >= (3, 10) else '  (3.10 or newer, from python.org)'))
 need = []
 for mod, name in (('numpy', 'numpy'), ('PIL', 'Pillow')):
     try:

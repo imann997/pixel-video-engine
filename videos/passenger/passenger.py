@@ -390,7 +390,8 @@ if __name__ == '__main__':
     elif what == 'sheet':
         from concurrent.futures import ProcessPoolExecutor
         ts = [float(v) for v in sys.argv[3].split(',')]
-        c, w = int(sys.argv[4]) if len(sys.argv) > 4 else 4, int(sys.argv[5]) if len(sys.argv) > 5 else 640
+        c, w = int(sys.argv[4]) if len(sys.argv) > 4 else 4, float(sys.argv[5]) if len(sys.argv) > 5 else 640
+        w = int(w * W) if w <= 1 else int(w)                                 # 0.25 is a quarter of the full width
         with ProcessPoolExecutor(4) as ex:
             I = list(ex.map(_small, [(t, w) for t in ts]))
         s = Image.new('RGB', (c * w, -(-len(I) // c) * (w * 9 // 16)))

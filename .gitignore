@@ -1,6 +1,7 @@
 # finished videos and songs: made by the code, too large for git
 output/
 *.mp4
+!docs/*.mp4
 *.wav
 *.mov
 

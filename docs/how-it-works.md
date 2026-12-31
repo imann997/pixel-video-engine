@@ -10,9 +10,25 @@ A video is a Python script with one important function: `frame(b)` gets a moment
 
 **Characters** (`engine/sdf.py`, `engine/hand.py`, `videos/onion/boy.py`). A body is described as a mathematical shape: "how far is this point from the surface?" (a signed distance function). The code marches rays into that shape and draws the result in the pixel palette. The hands in the onion video are a jointed 3D mesh that is posed finger by finger.
 
-**Faces and breath** (`videos/passenger`). The old sailor's face is one height map that is lit live. His breath is a few hundred soft balls of mist. Each one slows down, grows, rises and fades, slowly scrolling noise turns them into curls, and whatever is behind the mist loses its sharpness. Because the noise scrolls exactly once per loop, the film has no seam.
-
 **Text** (`engine/captions.py`). Captions rise in word by word and shrink to fit.
+
+## Night Train
+
+Nothing in it is painted already lit. Each object only stores its colours and which way every pixel faces.
+
+- **Light:** the sun and the moon move, and clouds, train, steam and water are lit from wherever they are at that moment.
+- **Water:** the reflections are taken from the finished picture, then bent by waves. The glitter follows the sun and the moon.
+- **Loop:** wheels, waves, clouds, telegraph poles and lanterns are timed so the last frame leads into the first.
+
+The code is in [videos/train](../videos/train).
+
+## The Passenger
+
+His face is one relief: every pixel knows how far it stands out. Lamps and the glow outside light it live, so a raised eyebrow or a smile changes the shadows by itself. An expression is just a few numbers, like how far the eyelids are open. The close-up of his eye is the same face, drawn again from much nearer.
+
+It is cold in the train, so you can see his breath when he gasps, laughs and sighs. It is made of a few hundred soft balls of mist that slow down, grow, rise and dissolve. The mist is a little warmer near the lamp, and it blurs the beard behind it. The noise that curls it scrolls exactly once per loop, so the film has no seam.
+
+The code is in [videos/passenger](../videos/passenger).
 
 ## Sound
 
