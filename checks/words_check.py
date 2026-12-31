@@ -1,4 +1,4 @@
-"""Can people read every word, and is it clear of the apps' buttons?     python ../../checks/words_check.py onion        (run inside videos/onion, about a minute)
+"""Can people read every word, and is it clear of the apps' buttons?     python ../../checks/words_check.py popcorn        (run inside videos/popcorn, about a minute)
 
 Watches the finished frames of a video script and lists each word (the small marker at the top left is left out): how long it is fully visible, and how much of it lies under the interface of each app.
 Rule: 1 second fully visible for a short line, 1.25 for more than 14 letters. 0 % covered. Works with every script that uses captions.py (or has its own stamp())."""

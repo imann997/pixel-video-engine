@@ -3,16 +3,15 @@
   python make_video.py train              Night Train, the loop at the top of the README: output/train.mp4
   python make_video.py passenger          The Passenger, slow: about 15 minutes on 4 cores
   python make_video.py popcorn            the song, the frames, the finished file: output/popcorn.mp4
-  python make_video.py onion preview      24 moments on one picture (seconds instead of minutes)
-  python make_video.py onion check        the automatic quality checks on the finished file
+  python make_video.py mosquito preview   24 moments on one picture (seconds instead of minutes)
+  python make_video.py mosquito check     the automatic quality checks on the finished file
 
 The jet film needs a graphics card and has its own script: videos/jet/make.py"""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VIDEOS = {'train': ('train', 'train'), 'passenger': ('passenger', 'passenger'), 'popcorn': ('popcorn', 'popcorn'), 'mosquito': ('mosquito', 'bite'), 'onion': ('onion', 'onion')}       # name: folder, script
-CUTS = {'popcorn': '4,6,7,20,24,28',                                         # beats with a planned cut: these jumps are no fault
-        'onion': '8,11,15,16,28,31,34,37,38,42,50,55,60.4,64,68,69.9,72,73.8,74,74.2,75.9,78.5,78.7,81'}
+VIDEOS = {'train': ('train', 'train'), 'passenger': ('passenger', 'passenger'), 'popcorn': ('popcorn', 'popcorn'), 'mosquito': ('mosquito', 'bite')}       # name: folder, script
+CUTS = {'popcorn': '4,6,7,20,24,28'}                                         # beats with a planned cut: these jumps are no fault
 
 
 def run(folder, *args):

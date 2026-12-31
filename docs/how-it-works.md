@@ -8,7 +8,7 @@ A video is a Python script with one important function: `frame(b)` gets a moment
 
 **Camera** (`engine/stage.py`). Every object is painted once, enlarged three times with hard edges, and placed in steps of one screen pixel. The camera then reads that picture through a window that may sit between pixels. So a slow zoom glides, and the art keeps its hard edges.
 
-**Characters** (`engine/sdf.py`, `engine/hand.py`, `videos/onion/boy.py`). A body is described as a mathematical shape: "how far is this point from the surface?" (a signed distance function). The code marches rays into that shape and draws the result in the pixel palette. The hands in the onion video are a jointed 3D mesh that is posed finger by finger.
+**Characters** (`engine/sdf.py`, `engine/hand.py`, `engine/handmesh.py`). A body is described as a mathematical shape: "how far is this point from the surface?" (a signed distance function). The code marches rays into that shape and draws the result in the pixel palette. Hands can also be a jointed 3D mesh that is posed finger by finger.
 
 **Text** (`engine/captions.py`). Captions rise in word by word and shrink to fit.
 
@@ -32,7 +32,7 @@ The code is in [videos/passenger](../videos/passenger).
 
 ## Sound
 
-`engine/sound.py` builds every sound from sine waves and noise. Pictures and music use the same beat numbers, so a knife chop is also a note in the tune. When the onion video was shortened, one list (`CUT` in `onion.py`) cut both the picture and the music.
+`engine/sound.py` builds every sound from sine waves and noise. Pictures and music use the same beat numbers, so something that happens on screen can also be a note in the tune.
 
 ## Rendering
 

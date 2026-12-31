@@ -11,7 +11,7 @@ import torch
 from qwen_tts import Qwen3TTSModel
 
 MODEL = os.environ.get('VOICE_DESIGN_MODEL', 'Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')
-AUDITION = "Onions can spray you at ninety miles an hour. And you're cutting them wrong. It's not the smell... it's tear gas. Made to stop hungry animals. Like you. So, here's the trick."
+AUDITION = "Inside every kernel, there is a drop of water. It boils, but it can't get out. And the pop you hear? It's not the shell cracking... it's steam, rushing out."
 CALM = " Conversational volume all the way through, never shouting, never jumping up high on a word. Natural and human, like a real person talking, never like an advert."
 CAST = {
     'A': "A young man in his early twenties, bright and warm, talking like a best friend who cannot wait to tell you a crazy fact.",

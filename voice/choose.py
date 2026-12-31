@@ -9,7 +9,7 @@ import os
 import sys
 import librosa
 import numpy as np
-from lines_onion import SLOT, TEXT
+from lines_popcorn import SLOT, TEXT
 
 LIMIT = 5                                                                    # semitones above the middle of the voice
 

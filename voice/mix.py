@@ -1,6 +1,6 @@
 """Step 4: put the chosen takes into their slots and let the music step back while somebody speaks.
 
-  python mix.py takes/C.json ../output/onion.wav onion_voiced.wav
+  python mix.py takes/C.json ../output/popcorn.wav popcorn_voiced.wav
 
 Too long for its slot: pauses are shortened first, and only then the line is sped up a little (12 % at most). Needs numpy, scipy, soundfile, ffmpeg."""
 import json

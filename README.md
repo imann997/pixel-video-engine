@@ -12,13 +12,15 @@ I directed the project step by step and built it with [Claude Code](https://clau
 <img src="docs/passenger.webp" width="69.2%" alt="An old sailor in a cold train at night sees a glowing whale. It is mirrored in his eye, he laughs and cries, and his breath hangs in the air">
 </p>
 
-**▶ Watch with sound: [Night Train](docs/night-train.mp4) · [The Passenger](docs/the-passenger.mp4)**
+**▶ Watch with sound: [Night Train](docs/night-train.mp4) · [Jet](docs/jet.mp4) · [The Passenger](docs/the-passenger.mp4)**
+
+**Jet in full quality:** [4K, 284 MB](https://github.com/imann997/pixel-video-engine/releases/download/jet/jet_4k.mp4) · [1080p, 112 MB](https://github.com/imann997/pixel-video-engine/releases/download/jet/jet_1080.mp4)
 
 *Top: Night Train, a whole day in one loop. Left: a jet in 20 versions, rendered in 3D. Right: The Passenger, a face with feelings.*
 
-![Two moments each from the onion, mosquito and popcorn videos](docs/explainers.jpg)
+![Two moments each from the mosquito and popcorn videos](docs/explainers.jpg)
 
-*The explainers: why onions make you cry, why mosquito bites itch, and why popcorn pops.*
+*The explainers: why mosquito bites itch, and why popcorn pops.*
 
 ## What it can do
 
@@ -39,7 +41,6 @@ I directed this like a producer: I decided what to make, gave instructions step 
 - **Direction:** I chose the topics and the style, gave the references, and dropped what didn't work, including the whole first engine.
 - **Review:** I caught the problems that made the videos look wrong, such as glitchy motion, a label pointing at the wrong thing, captions that were gone too fast, bad hands, and sleeves that weren't attached to the arms.
 - **Sound:** I asked for music that builds up to a payoff. Every video since has been built around that.
-- **Character:** I turned down several designs until one fit the story.
 - **Workflow:** I had the idea of a separate AI critic that takes no part in making the video, because Claude kept missing its own mistakes. Later I split the job in two: one judge for quality, and one who only asks whether anybody would want to watch it.
 - **3D:** I rendered the jet film on my own PC.
 - **Showcase:** I asked for two loops made purely to look good, not to explain anything. Details like the sailor's visible breath came from me: he wears a beanie, so it has to be cold.
@@ -63,10 +64,10 @@ Make the popcorn video, the simplest one:
 python make_video.py popcorn
 ```
 
-It ends up in `output/popcorn.mp4` after a minute or two. The others are `train`, `passenger`, `onion` and `mosquito`. They take longer: on 4 processor cores, the onion video needs about 5 to 6 minutes and The Passenger about 15. For a quick look without rendering everything:
+It ends up in `output/popcorn.mp4` after a minute or two. The others are `mosquito`, `train` and `passenger`. They take longer: The Passenger needs about 15 minutes on 4 processor cores. For a quick look without rendering everything:
 
 ```bash
-python make_video.py onion preview
+python make_video.py mosquito preview
 ```
 
 The jet film also needs Chrome or Edge and a real graphics card:
@@ -84,7 +85,7 @@ Every video is a script with a function that gets a moment in time and returns o
 
 ```
 engine/    drawing, camera, captions, 3D shapes, sound
-videos/    train, passenger, jet, onion, mosquito, popcorn
+videos/    train, passenger, jet, mosquito, popcorn
 voice/     casting, recording, choosing and mixing a narrator
 checks/    automatic checks and the job descriptions of the two judges
 docs/      more detail and pictures

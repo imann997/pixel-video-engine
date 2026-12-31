@@ -10,7 +10,7 @@ import numpy as np
 import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSModel
-from lines_onion import TEXT
+from lines_popcorn import TEXT
 
 MODEL = os.environ.get('VOICE_BASE_MODEL', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base')
 

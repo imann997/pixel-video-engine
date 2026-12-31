@@ -2,7 +2,7 @@
 "makes the whole video seem less professional". Words rise into place one after another and fade out.
 
     from captions import label, two, clock, counter, WHITE, YEL
-    two(im, b, 0, 5, 'WHY DO ONIONS', 'MAKE YOU CRY?', 300)
+    two(im, b, 0, 5, 'WHY DOES', 'POPCORN POP?', 300)
     label(im, b, 13, 15.4, 'AN INGREDIENT', (540, 300), sh.at(x, y), GOLD, 9)        # with a line that follows a point
     clock(im, 'SLOW MOTION')
 

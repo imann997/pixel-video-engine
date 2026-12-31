@@ -10,7 +10,7 @@ I chose the ideas, gave the references, directed each step and decided what was 
 
 ## Timeline
 
-Times are local, and mark when each version was finished. What came after this table is in chapters [4](#chapter-4-the-onion-video-in-the-cloud-27-to-29-december) to [7](#chapter-7-two-judges-and-a-night-off-29-to-30-december).
+Times are local, and mark when each version was finished. What came after this table is in chapters [4](#chapter-4-a-new-explainer-in-the-cloud-27-to-29-december) to [7](#chapter-7-two-judges-and-a-night-off-29-to-30-december).
 
 | Date | Time | What happened |
 |---|---|---|
@@ -149,41 +149,30 @@ The new example that comes with the engine, replacing the doorbell. It does the 
 
 ---
 
-## Chapter 4: the onion video, in the cloud (27 to 29 December)
+## Chapter 4: a new explainer, in the cloud (27 to 29 December)
 
 My PC went in for repair, so I packed the engine into one file and carried on from a Chromebook, with Claude Code running on a cloud machine without a graphics card. Times in this chapter are UTC, taken from the chat log, and mark when I asked for each change.
 
-![The onion video](images/13-onion.jpg)
+This one was made for YouTube and is kept separate from this repo.
 
 | Date (UTC) | Time | What happened |
 |---|---|---|
-| **28 Dec 2026** | 00:02 | Asked for three ideas and picked "Why do onions make you cry?" |
+| **28 Dec 2026** | 00:02 | Asked for three ideas and picked one |
 | | 00:51 | First round of fixes: an arrow pointed at the wrong thing |
 | | 02:29 | Chose a new font for the captions |
 | | 02:59 | Tried AI narration for the first time |
-| | 21:08 | Happy enough to post it, but wanted a character for the channel |
+| | 21:08 | Happy enough to post it |
 | | 21:31 | Realised nothing in the video made people want to keep watching |
-| | 21:59 | Rejected the first version with a mascot: it was in the way and had no reason to be there |
-| | 22:36 | Approved a boy, and asked for his hair to leave him bald when it turns into a "?" |
-| | 23:51 | Found his sleeves were not connected to his hands |
 | **29 Dec** | 00:01 | Asked for a separate critic that takes no part in making the video |
 | | 00:53 | Brought feedback from another AI; the video was recut from 50 to 41.5 seconds |
 | | 01:17 to 02:32 | Compared more AI voices |
 | | 03:54 | Asked to put the project on GitHub |
 
-### Finding the character
-
-![Four stages of the character](images/12-onion-character.jpg)
-
-The first idea was a creature whose head opens. In the video it felt forced. A person cutting the onion worked better, because the story happens to them. The hands were upside down at first, and the onion was once bigger than his head.
-
-**Learned:** a character needs a reason to be in the scene, and it should be approved as a picture before it goes into a video.
-
 ### The critic
 
 I kept finding obvious mistakes in videos that were supposed to be finished, and fixing one often created another. So I asked for a second agent whose only job is to criticize. It gets the finished video and no explanation.
 
-It failed the onion video three times across two versions. It noticed that the progress bar was full 15 seconds before the end, and that the boy was already using a sharp knife while crying, although the advice is to use a sharp knife.
+It failed that video three times across two versions. For example, it noticed that the progress bar was full 15 seconds before the end.
 
 **Learned:** the one who made something is bad at judging it. That is true for an AI too.
 
@@ -199,7 +188,7 @@ The first voice I liked came from a free plan that does not allow commercial use
 
 ![Four moments of Night Train](../docs/night-train.jpg)
 
-The onion video was made for YouTube, so I wanted something else at the top of this repo: a short loop that only has to look stunning.
+The last video was made for YouTube, so I wanted something else at the top of this repo: a short loop that only has to look stunning.
 
 The first version already had the sunset, the aurora and the whale. The separate critic still sent it back three times. The whale dived into the sea without a splash, a cloud had a ruler-straight edge right next to the sun, and later the new splash vanished in a single frame.
 
@@ -209,7 +198,7 @@ The first version already had the sunset, the aurora and the whale. The separate
 
 ## Chapter 6: The Passenger (29 December)
 
-I also wanted something with a character and real expressions. Not a cartoon, but a face with the detail of the big eye in the onion video. It became an old sailor who sees the whale from Night Train pass his window.
+I also wanted something with a character and real expressions. Not a cartoon, but a face with the detail of a big eye I had in that explainer. It became an old sailor who sees the whale from Night Train pass his window.
 
 The separate critic sent him back twice. The first time the tear looked like an emoji and the folds of his smile looked like extra nostrils. The second time the tear showed up on his closed eyelid for a moment.
 
@@ -247,7 +236,7 @@ On 27 December I went back to Plato's cave. A 3D-rendered remake went the wrong 
 |---|---|---|
 | Frame rate | 30 | 60 |
 | Largest size | 1080x1920, enlarged from 360x640 | 1080x1920 explainers, 2160x3840 jet |
-| Jitter (moving pixels that jump back) | 10 to 28 % | popcorn 5 %, mosquito 6 %, onion 6 %, jet 14 %, with rain and rushing lights |
+| Jitter (moving pixels that jump back) | 10 to 28 % | popcorn 5 %, mosquito 6 %, jet 14 %, with rain and rushing lights |
 | Format | Question cards, meters, five steps | One continuous world, or one unbroken flight |
 | Idea | One mechanism | A chain of hidden events with a twist |
 | Climax | Silence, flash, boom | Build, short breath, the tune in full, a warm ending |
